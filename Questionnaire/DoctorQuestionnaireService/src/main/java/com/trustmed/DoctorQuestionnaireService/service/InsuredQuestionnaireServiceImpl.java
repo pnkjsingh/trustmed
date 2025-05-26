@@ -1,13 +1,14 @@
 package com.trustmed.DoctorQuestionnaireService.service;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import com.trustmed.DoctorQuestionnaireService.exception.NotFoundException;
 import com.trustmed.DoctorQuestionnaireService.exception.BadRequestException;
+import com.trustmed.DoctorQuestionnaireService.exception.NotFoundException;
 import com.trustmed.DoctorQuestionnaireService.model.InsuredQuestionnaire;
 import com.trustmed.DoctorQuestionnaireService.repositort.InsuredQuestionnaireRepository;
 
@@ -20,7 +21,17 @@ public class InsuredQuestionnaireServiceImpl implements InsuredQuestionnaireServ
 	@Autowired
 	private InsuredQuestionnaireRepository insuredQuestionnaireRepository;
 
-	@Override
+	public InsuredQuestionnaire createInsuredQuestionnaire(InsuredQuestionnaire insuredQuestionnaire){
+		Optional<InsuredQuestionnaire> existingRecord = insuredQuestionnaireRepository.findByClaimNumber(insuredQuestionnaire.getClaimNumber());
+//		check record already present or not
+		if (existingRecord.isPresent()) {
+			throw new BadRequestException("Insured record already exists with claim number: " + insuredQuestionnaire.getClaimNumber());
+		}
+		//save new records
+		return insuredQuestionnaireRepository.save(insuredQuestionnaire);
+	}
+
+/*	@Override
 	public Optional<InsuredQuestionnaire> getInsuredById(int id) {
 		if(id<0) {
 			throw new BadRequestException("Check id");
@@ -33,7 +44,22 @@ public class InsuredQuestionnaireServiceImpl implements InsuredQuestionnaireServ
 		}
 		return result;
 	}
+*/
 
+	@Override
+	public InsuredQuestionnaire getInsuredById(int id) {
+		if(id<0) {
+			throw new BadRequestException("Check id");
+		}
+		return insuredQuestionnaireRepository.findById(id).orElse(null);		
+	}
+
+	public InsuredQuestionnaire getInsuredRecordByClaimNumber(String claimNumber) {
+		
+		return insuredQuestionnaireRepository.findByClaimNumber(claimNumber).orElseThrow(()-> new NotFoundException(claimNumber));
+	}
+
+/*
 	@Override
 	public Optional<InsuredQuestionnaire> updateInsuredRecord(int id,
 		InsuredQuestionnaire insuredQuestionnaire) {
@@ -106,8 +132,78 @@ public class InsuredQuestionnaireServiceImpl implements InsuredQuestionnaireServ
 		}
 		return insuredQuestionnaireRepository.findById(id);
 	}
-
+*/
+	
 	@Override
+	public InsuredQuestionnaire updateInsuredRecord(int id,	InsuredQuestionnaire insuredQuestionnaire) {
+		
+		InsuredQuestionnaire result=insuredQuestionnaireRepository.findById(id).
+				orElseThrow(()->new NotFoundException(" Insured record not found with Id: " +id));
+		
+		result.setAdmissionDateTime(insuredQuestionnaire.getAdmissionDateTime());
+		result.setAlcoholSmokingTobacco(insuredQuestionnaire.getAlcoholSmokingTobacco());
+		
+		result.setAnyHeartDisease(insuredQuestionnaire.getAnyHeartDisease());
+		result.setHeartDiseaseDuration(insuredQuestionnaire.getHeartDiseaseDuration());
+		result.setHeartDiseaseDrugName(insuredQuestionnaire.getHeartDiseaseDrugName());
+		
+		result.setAnyLiverDisease(insuredQuestionnaire.getAnyLiverDisease());
+		result.setLiverDiseaseDuration(insuredQuestionnaire.getLiverDiseaseDuration());
+		result.setLiverDiseaseDrugName(insuredQuestionnaire.getLiverDiseaseDrugName());
+		
+		result.setAnyMajorDisease(insuredQuestionnaire.getAnyMajorDisease());
+		result.setDiseaseDuration(insuredQuestionnaire.getDiseaseDuration());
+		result.setDiseaseDrugName(insuredQuestionnaire.getDiseaseDrugName());
+		
+		result.setArthritis(insuredQuestionnaire.getArthritis());
+		result.setArthritisDuration(insuredQuestionnaire.getArthritisDuration());
+		result.setArthritisDrugName(insuredQuestionnaire.getArthritisDrugName());
+		
+		result.setCancer(insuredQuestionnaire.getCancer());
+		result.setCancerDuration(insuredQuestionnaire.getCancerDuration());
+		result.setCancerDrugName(insuredQuestionnaire.getCancerDrugName());
+
+		result.setChiefComplained(insuredQuestionnaire.getChiefComplained());
+		result.setComplaintsDuration(insuredQuestionnaire.getComplaintsDuration());
+		
+		result.setDescription(insuredQuestionnaire.getDescription());
+		result.setDiabetesMellitus(insuredQuestionnaire.getDiabetesMellitus());
+		result.setDiabetesMellitusDuration(insuredQuestionnaire.getDiabetesMellitusDuration());
+		result.setDiabetesMellitusDrugName(insuredQuestionnaire.getDiabetesMellitusDrugName());
+		result.setDiagnosisAsPerDoctor(insuredQuestionnaire.getDiagnosisAsPerDoctor());
+		
+		result.setDischargeDateTime(insuredQuestionnaire.getDischargeDateTime());
+		result.setEstimatedHospitalBill(insuredQuestionnaire.getEstimatedHospitalBill());				
+		
+		result.setHighBloodPressure(insuredQuestionnaire.getHighBloodPressure());
+		result.setHbpDuration(insuredQuestionnaire.getHbpDuration());
+		result.setHbpDrugName(insuredQuestionnaire.getHbpDrugName());
+		
+		result.setHospitalName(insuredQuestionnaire.getHospitalName());
+		result.setIdentityProof(insuredQuestionnaire.getIdentityProof());
+		result.setJobDetails(insuredQuestionnaire.getJobDetails());
+		
+		result.setKidneyDisease(insuredQuestionnaire.getKidneyDisease());
+		result.setKidneyDiseaseDuration(insuredQuestionnaire.getKidneyDiseaseDuration());
+		result.setKidneyDrugName(insuredQuestionnaire.getKidneyDrugName());
+		
+		result.setNeurologicalDisease(insuredQuestionnaire.getNeurologicalDisease());
+		result.setNeurologicalDiseaseDuration(insuredQuestionnaire.getNeurologicalDiseaseDuration());
+		result.setNeurologicalDiseaseDrugName(insuredQuestionnaire.getNeurologicalDiseaseDrugName());
+		
+		result.setRespiratoryIllness(insuredQuestionnaire.getRespiratoryIllness());
+		result.setRespiratoryIllnessDuration(insuredQuestionnaire.getRespiratoryIllnessDuration());
+		result.setRespiratoryIllnessDrugName(insuredQuestionnaire.getRespiratoryIllnessDrugName());
+		
+		result.setQuestionnaireDate(insuredQuestionnaire.getQuestionnaireDate());
+		result.setRoomRentPerDay(insuredQuestionnaire.getRoomRentPerDay());
+		result.setRoomType(insuredQuestionnaire.getRoomType());
+		result.setTestsBeforeOrDuringHospitalization(insuredQuestionnaire.getTestsBeforeOrDuringHospitalization());
+				
+		return insuredQuestionnaireRepository.save(result);
+	}
+
+/*	@Override
 	public List<InsuredQuestionnaire> getAllInsuredRecords() {
 		List<InsuredQuestionnaire> result= insuredQuestionnaireRepository.findAll();
 		if(result.isEmpty()) {
@@ -115,6 +211,18 @@ public class InsuredQuestionnaireServiceImpl implements InsuredQuestionnaireServ
 		}
 
 		return result;
+	}
+*/
+	
+	@Override
+	public long countAllInsuredRecord() {
+		// TODO Auto-generated method stub
+		return insuredQuestionnaireRepository.count();
+	}
+
+	@Override
+	public Page<InsuredQuestionnaire> getAllInsuredRecords(Pageable pageable) {
+		return insuredQuestionnaireRepository.findAll(pageable);
 	}
 
 }

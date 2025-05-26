@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,6 +26,10 @@ public class FamilyDoctorQuestionnaire {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name="Id")
 	int id;
+
+	@Column(name = "claim_number")
+	@NotBlank(message = "Claim Number must not be blank")
+    private String claimNumber;
 
 	@Column(name="High_Blood_pressure")
 	boolean highBloodPressure;

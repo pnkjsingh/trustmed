@@ -1,9 +1,10 @@
 package com.trustmed.DoctorQuestionnaireService.service;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.trustmed.DoctorQuestionnaireService.model.TreatingDoctor;
@@ -18,30 +19,56 @@ import lombok.RequiredArgsConstructor;
 public class TreatingDoctorServiceImpl implements TreatingDoctorService {
 
 	@Autowired
-	TreatingDoctorRepository doctorRepository;
+	private TreatingDoctorRepository doctorRepository;
 	
 	public TreatingDoctor createTreatingDoctorRecord(TreatingDoctor treatingDoctor){
-		
+		Optional<TreatingDoctor> existingDoctor = doctorRepository.findByClaimNumber(treatingDoctor.getClaimNumber());
+//		check record already present or not
+		if (existingDoctor.isPresent()) {
+			throw new BadRequestException("Treating doctor record already exists with claim number: " + treatingDoctor.getClaimNumber());
+		}
+		//save new records
 		return doctorRepository.save(treatingDoctor);
 	}
 	
+	/*
 	@Override
 	public Optional<TreatingDoctor> getTreatingDoctorRecordById(int id) {
 		if(id<0) {
-			throw new BadRequestException("Check Id ");
+			throw new BadRequestException("Invalid ID: "+id);
 		}
 		Optional<TreatingDoctor> result= doctorRepository.findById(id);
+		
 		if(result.isEmpty()) {
 			throw new NotFoundException("Record not Found with given id: "+id);
 		}
 		return result;
 	}
+	*/
 
 	@Override
-	public Optional<TreatingDoctor> UpdateTreatingDoctorRecord(int id, TreatingDoctor treatingDoctor) {
-		Optional<TreatingDoctor> result= doctorRepository.findById(id);
-		if(result.isPresent()) {
-			return result.map(doctor->{
+	public TreatingDoctor getTreatingDoctorRecordById(int id) {
+		if(id<=0) {
+			throw new BadRequestException("Invalid ID: "+id);
+		}
+		return doctorRepository.findById(id).orElse(null);
+	}
+
+	public TreatingDoctor getTreatingDoctorRecordByClaimNumber(String claimNumber) {
+		
+		return doctorRepository.findByClaimNumber(claimNumber).orElseThrow(()-> new NotFoundException(claimNumber));
+	}
+
+	@Override
+//	public Optional<TreatingDoctor> UpdateTreatingDoctorRecord(int id, TreatingDoctor treatingDoctor) {
+//		Optional<TreatingDoctor> result= doctorRepository.findById(id);
+	
+	public TreatingDoctor UpdateTreatingDoctorRecord(int id, TreatingDoctor treatingDoctor) {
+			TreatingDoctor doctor= doctorRepository.findById(id).orElseThrow(()->new NotFoundException("Record not found with Id: "+id));
+
+//		if(result.isPresent()) {
+//			return result.map(doctor->{
+//			Update Fields
 				doctor.setAdmissionDate(treatingDoctor.getAdmissionDate());
 				doctor.setArthritis(treatingDoctor.isArthritis());
 				doctor.setArthritisSince(treatingDoctor.getArthritisSince());
@@ -85,20 +112,33 @@ public class TreatingDoctorServiceImpl implements TreatingDoctorService {
 				
 				return doctorRepository.save(doctor);
 				
-			});
-		}
-		else {
-			throw new NotFoundException("Record not found with Id: "+id);
-		}
+//			});
+//		}
+//		else {
+//			throw new NotFoundException("Record not found with Id: "+id);
+//		}
+	}
+
+/*	@Override
+	public List<TreatingDoctor> getAllTreatingDoctorRecords() {
+		 List<TreatingDoctor> result=doctorRepository.findAll();
+//26/04/25
+//		 if(result.isEmpty()) {
+//			 throw new NotFoundException(" Record not present");
+//		 }
+		 return result;
+	}
+*/
+	
+	@Override
+	public long countAllTreatingRecord() {
+		// TODO Auto-generated method stub
+		return doctorRepository.count();
 	}
 
 	@Override
-	public List<TreatingDoctor> getAllTreatingDoctorRecords() {
-		 List<TreatingDoctor> result=doctorRepository.findAll();
-		 if(result.isEmpty()) {
-			 throw new NotFoundException(" Record not present");
-		 }
-		 return result;
+	public Page<TreatingDoctor> getAllTreatingDoctors(Pageable pageable) {
+		return doctorRepository.findAll(pageable);
 	}
 
 }

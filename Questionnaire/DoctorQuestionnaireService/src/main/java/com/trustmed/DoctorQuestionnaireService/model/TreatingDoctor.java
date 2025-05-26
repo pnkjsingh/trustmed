@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,6 +26,7 @@ public class TreatingDoctor {
 	private int id;
 
 	@Column(name = "claim_number")
+	@NotBlank(message = "Claim Number must not be blank")
     private String claimNumber;
 
 	@Column(name="high_blood_pressure")
