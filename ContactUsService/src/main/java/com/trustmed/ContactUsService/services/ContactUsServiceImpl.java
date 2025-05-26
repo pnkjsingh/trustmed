@@ -12,19 +12,17 @@ import com.trustmed.ContactUsService.exception.NotFoundException;
 import com.trustmed.ContactUsService.repository.ContactUsRepository;
 
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 @AllArgsConstructor
 public class ContactUsServiceImpl implements ContactUsService {
 	
 	@Autowired
-	private	ContactUsRepository contactUsRepository;
+	private	final ContactUsRepository contactUsRepository;
 
 	@Override
-	public ContactUs saveUser(ContactUs contact) {
-		if(contact==null) {
+	public ContactUs saveContact(ContactUs contact) {
+		if(contact.getName()==null&& contact.getEmail()==null) {
 			throw new BadRequestException("Contact or contactid cant be null");
 		}
 //		if(contactUsRepository.existsById(contact.getId())) {

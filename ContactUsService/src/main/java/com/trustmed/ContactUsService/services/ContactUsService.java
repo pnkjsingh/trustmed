@@ -7,7 +7,7 @@ import com.trustmed.ContactUsService.entity.ContactUs;
 
 public interface ContactUsService {
 	
-	ContactUs saveUser(ContactUs contact);
+	ContactUs saveContact(ContactUs contact);
 
 	List<ContactUs> getAllContactRecords();
 
