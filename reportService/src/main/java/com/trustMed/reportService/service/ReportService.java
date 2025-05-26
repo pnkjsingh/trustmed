@@ -13,12 +13,12 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.trustMed.reportService.entity.FamilyDoctorQuestionnaire;
-import com.trustMed.reportService.entity.InsuredQuestionnaire;
-import com.trustMed.reportService.entity.TreatingDoctor;
-import com.trustMed.reportService.repository.FamilyDoctorRepository;
-import com.trustMed.reportService.repository.InsuredQuestionnaireRepository;
-import com.trustMed.reportService.repository.TreatingDoctorRepository;
+import com.trustMed.reportService.quizDB.entity.InsuredQuestionnaire;
+import com.trustMed.reportService.quizDB.repository.InsuredQuestionnaireRepository;
+import com.trustMed.reportService.trustMedDB.entity.FamilyDoctorQuestionnaire;
+import com.trustMed.reportService.trustMedDB.entity.TreatingDoctor;
+import com.trustMed.reportService.trustMedDB.repository.FamilyDoctorRepository;
+import com.trustMed.reportService.trustMedDB.repository.TreatingDoctorRepository;
 
 @Service
 public class ReportService {

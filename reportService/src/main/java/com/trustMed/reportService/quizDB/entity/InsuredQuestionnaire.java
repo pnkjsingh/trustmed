@@ -1,4 +1,4 @@
-package com.trustMed.reportService.entity;
+package com.trustMed.reportService.quizDB.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
