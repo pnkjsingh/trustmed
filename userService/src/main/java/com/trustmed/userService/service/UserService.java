@@ -4,17 +4,23 @@ import java.util.List;
 import java.util.Optional;
 
 import com.trustmed.userService.entity.User;
+import com.trustmed.userService.enums.Active;
 
 public interface UserService {
 
-	User saveUser(User user);
+	public User createUser(User user);
 
-	List<User> getAllUser();
+	public List<User> getAllUser();
 
-	Optional<User> getUserByUserName(String userName);
+	public Optional<User> getUserByUserName(String userName);
 
-	void deleteUser(String userName);
+	public void deleteUser(String userName);
 
-	Optional<User> updateUser(String userName, User userDetails);
+//	Optional<User> updateUser(String userName, User userDetails);
+	public User updateUser(String userName, User userDetails);
+	
+    public void updateUserStatus(String username, Active status);
+
+	public List<User> getUsersByStatus(Active status);
 
 }

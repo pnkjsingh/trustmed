@@ -1,5 +1,7 @@
 package com.trustmed.userService.entity;
 
+import java.time.Instant;
+
 import com.trustmed.userService.enums.Active;
 import com.trustmed.userService.enums.Role;
 
@@ -32,10 +34,14 @@ public class User {
 	@Column(unique = true, nullable = false, updatable = false)
 	private String email;
 	
+	//Enum
 	@Enumerated(EnumType.STRING)
 	private Role role;
 	
+	//Enum
 	@Enumerated(EnumType.STRING)
 	private Active active;
 	
+	@Column(name = "created_at", updatable = false)
+	private Instant createdAt = Instant.now();
 }
