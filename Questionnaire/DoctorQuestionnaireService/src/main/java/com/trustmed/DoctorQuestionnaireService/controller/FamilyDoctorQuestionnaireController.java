@@ -41,7 +41,7 @@ public class FamilyDoctorQuestionnaireController {
 	private static final Logger logger = LoggerFactory.getLogger(FamilyDoctorQuestionnaireController.class);
 
 	@PostMapping("/create")
-	ResponseEntity<ApiResponse<FamilyDoctorQuestionnaire>> createTreatingDoctor(@Valid @RequestBody FamilyDoctorQuestionnaire familyDoctorQuestionnaire){
+	ResponseEntity<ApiResponse<FamilyDoctorQuestionnaire>> createFamilyDoctor(@Valid @RequestBody FamilyDoctorQuestionnaire familyDoctorQuestionnaire){
 		logger.info("======================================*******************======================================");
 		logger.info("======================================*******************======================================");
 		logger.info("Creating family doctor record ");

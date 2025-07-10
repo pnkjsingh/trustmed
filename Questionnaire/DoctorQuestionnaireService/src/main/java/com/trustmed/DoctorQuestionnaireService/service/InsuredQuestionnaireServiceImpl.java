@@ -143,57 +143,57 @@ public class InsuredQuestionnaireServiceImpl implements InsuredQuestionnaireServ
 		result.setAdmissionDateTime(insuredQuestionnaire.getAdmissionDateTime());
 		result.setAlcoholSmokingTobacco(insuredQuestionnaire.getAlcoholSmokingTobacco());
 		
-		result.setAnyHeartDisease(insuredQuestionnaire.getAnyHeartDisease());
-		result.setHeartDiseaseDuration(insuredQuestionnaire.getHeartDiseaseDuration());
-		result.setHeartDiseaseDrugName(insuredQuestionnaire.getHeartDiseaseDrugName());
+		result.setHeartDisease(insuredQuestionnaire.getHeartDisease());
+		result.setHeartDiseaseSince(insuredQuestionnaire.getHeartDiseaseSince());
+		result.setHeartDiseaseTreatment(insuredQuestionnaire.getHeartDiseaseTreatment());
 		
 		result.setAnyLiverDisease(insuredQuestionnaire.getAnyLiverDisease());
-		result.setLiverDiseaseDuration(insuredQuestionnaire.getLiverDiseaseDuration());
+		result.setLiverDiseaseSince(insuredQuestionnaire.getLiverDiseaseSince());
 		result.setLiverDiseaseDrugName(insuredQuestionnaire.getLiverDiseaseDrugName());
 		
 		result.setAnyMajorDisease(insuredQuestionnaire.getAnyMajorDisease());
-		result.setDiseaseDuration(insuredQuestionnaire.getDiseaseDuration());
-		result.setDiseaseDrugName(insuredQuestionnaire.getDiseaseDrugName());
+		result.setDiseaseSince(insuredQuestionnaire.getDiseaseSince());
+		result.setOtherDiseaseTreatment(insuredQuestionnaire.getOtherDiseaseTreatment());
 		
 		result.setArthritis(insuredQuestionnaire.getArthritis());
-		result.setArthritisDuration(insuredQuestionnaire.getArthritisDuration());
-		result.setArthritisDrugName(insuredQuestionnaire.getArthritisDrugName());
+		result.setArthritisSince(insuredQuestionnaire.getArthritisSince());
+		result.setArthritisTreatment(insuredQuestionnaire.getArthritisTreatment());
 		
 		result.setCancer(insuredQuestionnaire.getCancer());
-		result.setCancerDuration(insuredQuestionnaire.getCancerDuration());
-		result.setCancerDrugName(insuredQuestionnaire.getCancerDrugName());
+		result.setCancerSince(insuredQuestionnaire.getCancerSince());
+		result.setCancerTreatment(insuredQuestionnaire.getCancerTreatment());
 
 		result.setChiefComplained(insuredQuestionnaire.getChiefComplained());
 		result.setComplaintsDuration(insuredQuestionnaire.getComplaintsDuration());
 		
 		result.setDescription(insuredQuestionnaire.getDescription());
 		result.setDiabetesMellitus(insuredQuestionnaire.getDiabetesMellitus());
-		result.setDiabetesMellitusDuration(insuredQuestionnaire.getDiabetesMellitusDuration());
-		result.setDiabetesMellitusDrugName(insuredQuestionnaire.getDiabetesMellitusDrugName());
+		result.setDiabetesSince(insuredQuestionnaire.getDiabetesSince());
+		result.setDiabetesTreatment(insuredQuestionnaire.getDiabetesTreatment());
 		result.setDiagnosisAsPerDoctor(insuredQuestionnaire.getDiagnosisAsPerDoctor());
 		
 		result.setDischargeDateTime(insuredQuestionnaire.getDischargeDateTime());
 		result.setEstimatedHospitalBill(insuredQuestionnaire.getEstimatedHospitalBill());				
 		
 		result.setHighBloodPressure(insuredQuestionnaire.getHighBloodPressure());
-		result.setHbpDuration(insuredQuestionnaire.getHbpDuration());
-		result.setHbpDrugName(insuredQuestionnaire.getHbpDrugName());
+		result.setHbpSince(insuredQuestionnaire.getHbpSince());
+		result.setHbpTreatment(insuredQuestionnaire.getHbpTreatment());
 		
 		result.setHospitalName(insuredQuestionnaire.getHospitalName());
 		result.setIdentityProof(insuredQuestionnaire.getIdentityProof());
 		result.setJobDetails(insuredQuestionnaire.getJobDetails());
 		
 		result.setKidneyDisease(insuredQuestionnaire.getKidneyDisease());
-		result.setKidneyDiseaseDuration(insuredQuestionnaire.getKidneyDiseaseDuration());
-		result.setKidneyDrugName(insuredQuestionnaire.getKidneyDrugName());
+		result.setKidneyDiseaseSince(insuredQuestionnaire.getKidneyDiseaseSince());
+		result.setKidneyDiseaseTreatment(insuredQuestionnaire.getKidneyDiseaseTreatment());
 		
 		result.setNeurologicalDisease(insuredQuestionnaire.getNeurologicalDisease());
-		result.setNeurologicalDiseaseDuration(insuredQuestionnaire.getNeurologicalDiseaseDuration());
-		result.setNeurologicalDiseaseDrugName(insuredQuestionnaire.getNeurologicalDiseaseDrugName());
+		result.setNeurologicalDiseaseSince(insuredQuestionnaire.getNeurologicalDiseaseSince());
+		result.setNeurologicalDiseaseTreatment(insuredQuestionnaire.getNeurologicalDiseaseTreatment());
 		
 		result.setRespiratoryIllness(insuredQuestionnaire.getRespiratoryIllness());
-		result.setRespiratoryIllnessDuration(insuredQuestionnaire.getRespiratoryIllnessDuration());
-		result.setRespiratoryIllnessDrugName(insuredQuestionnaire.getRespiratoryIllnessDrugName());
+		result.setRespiratoryIllnessSince(insuredQuestionnaire.getRespiratoryIllnessSince());
+		result.setRespiratoryIllnessTreatment(insuredQuestionnaire.getRespiratoryIllnessTreatment());
 		
 		result.setQuestionnaireDate(insuredQuestionnaire.getQuestionnaireDate());
 		result.setRoomRentPerDay(insuredQuestionnaire.getRoomRentPerDay());

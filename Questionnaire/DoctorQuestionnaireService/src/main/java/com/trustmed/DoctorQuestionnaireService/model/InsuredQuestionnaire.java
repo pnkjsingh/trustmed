@@ -63,72 +63,72 @@ public class InsuredQuestionnaire {
 	@Column(name = "high_blood_pressure")
 	private Boolean highBloodPressure;
 	@Column(name = "hbp_drug_name")
-	private String hbpDrugName;
+	private String hbpTreatment;
 	@Column(name = "hbp_duration")
-	private String hbpDuration;
+	private String hbpSince;
 
 	@Column(name = "diabetes_mellitus")
 	private Boolean diabetesMellitus;
 	@Column(name = "dm_drug_name")
-	private String diabetesMellitusDrugName;
+	private String diabetesTreatment;
 	@Column(name = "dm_duration")
-	private String diabetesMellitusDuration;
+	private String diabetesSince;
 
 	@Column(name = "any_heart_disease")
-	private Boolean anyHeartDisease;
+	private Boolean heartDisease;
 	@Column(name = "hd_drug_name")
-	private String heartDiseaseDrugName;
+	private String heartDiseaseTreatment;
 	@Column(name = "hd_duration")
-	private String heartDiseaseDuration;
+	private String heartDiseaseSince;
 
 	@Column(name = "any_liver_disease")
 	private Boolean anyLiverDisease;
 	@Column(name = "liver_disease_drug_name")
 	private String liverDiseaseDrugName;
 	@Column(name = "liver_disease_duration")
-	private String liverDiseaseDuration;
+	private String liverDiseaseSince;
 
 	@Column(name = "any_kidney_disease")
 	private Boolean kidneyDisease;
 	@Column(name = "kidney_drug_name")
-	private String kidneyDrugName;
+	private String kidneyDiseaseTreatment;
 	@Column(name = "kd_duration")
-	private String kidneyDiseaseDuration;
+	private String kidneyDiseaseSince;
 
 	@Column(name = "neurological_disease")
 	private Boolean neurologicalDisease;
 	@Column(name = "neurological_disease_drug_name")
-	private String neurologicalDiseaseDrugName;
+	private String neurologicalDiseaseTreatment;
 	@Column(name = "neurological_disease_duration")
-	private String neurologicalDiseaseDuration;
+	private String neurologicalDiseaseSince;
 
 	@Column(name = "cancer")
 	private Boolean cancer;
 	@Column(name = "cancer_drug_name")
-	private String cancerDrugName;
+	private String cancerTreatment;
 	@Column(name = "cancer_duration")
-	private String cancerDuration;
+	private String cancerSince;
 
 	@Column(name = "respiratory_illness")
 	private Boolean respiratoryIllness;
 	@Column(name = "respiratory_illness_drug_name")
-	private String respiratoryIllnessDrugName;
+	private String respiratoryIllnessTreatment;
 	@Column(name = "respiratory_illness_duration")
-	private String respiratoryIllnessDuration;
+	private String respiratoryIllnessSince;
 
 	@Column(name = "arthritis")
 	private Boolean arthritis;
 	@Column(name = "arthritis_drug_name")
-	private String arthritisDrugName;
+	private String arthritisTreatment;
 	@Column(name = "arthritis_duration")
-	private String arthritisDuration;
+	private String arthritisSince;
 
 	@Column(name = "any_major_disease")
 	private Boolean anyMajorDisease;
 	@Column(name = "disease_drug_name")
-	private String diseaseDrugName;
+	private String otherDiseaseTreatment;
 	@Column(name = "disease_duration")
-	private String diseaseDuration;
+	private String diseaseSince;
 
 	@Column(name = "job_details")
 	private String jobDetails;

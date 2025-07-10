@@ -28,7 +28,58 @@ public class TreatingDoctor {
 	@Column(name = "claim_number")
 	@NotBlank(message = "Claim Number must not be blank")
     private String claimNumber;
+	@Column(name = "hospital_name")
+	private String hospitalName;
 
+	@Column(name = "chief_complained_at_time_of_admission")
+	private String chiefComplained;
+	@Column(name = "exact_duration_of_complaints")
+	private String complaintsDuration;
+	
+	@Column(name="date_time_of_admission")
+//	@NotBlank(message = "Admission Date-Time is required")
+	String admissionDate;
+	@Column(name="date_time_of_discharge")
+//	@NotBlank(message = "Discharge Date-Time is required")
+	String dischargeDate;
+	
+	@Column(name="room_rent_per_day")
+//	@NotBlank(message = "Room Rent is required")
+	int roomRentPerDay;
+//	@NotBlank(message = "Type of room is required")
+	@Column(name="type_of_room")
+	String roomType;
+	
+	@Column(name = "identity_proof")
+	private String identityProof;
+	@Column(name = "identity_Number")
+	private String idNumber;
+
+	
+	@Column(name="payment_mode")
+//	@NotBlank(message = "Payment Mode is required")
+	String paymentMode;
+	@Column(name="any_discount_on_hospital_bill")
+//	@NotBlank(message = "discount field is required")
+	int hospitalBillDiscount;
+	@Column(name="total_hospital_bill")
+//	@NotBlank(message = "Total Hospital Bill is required")
+	int totalHospitalBill;
+	
+	@Column(name = "tests_undergone_before/during_hospitalization")
+	private String testsBeforeOrDuringHospitalization;
+	@Column(name="Doctor_Name")
+//	@NotBlank(message = "Doctor Name is required")
+	String doctorName;
+	@Column(name = "diagnosis_as_per_doctor")
+	private String diagnosisAsPerDoctor;
+
+	@Column(name="questionnaire_date_time")
+//	@NotBlank(message = "Questionnaire Date is required")
+	String questionnaireDate;
+	@Column(name="case_type")
+	String caseType;
+	
 	@Column(name="high_blood_pressure")
 	boolean highBloodPressure;
 	@Column(name="hbp_since")
@@ -93,43 +144,15 @@ public class TreatingDoctor {
 	String arthritisTreatment;
 	
 	@Column(name="other_disease")
-	boolean otherdisease;
+	boolean otherDisease;
 	@Column(name="other_disease_since")
-	String otherdiseasesince;
+	String otherDiseaseSince;
 	@Column(name="other_disease_treatment")
-	String otherdiseasetreatment;
+	String otherDiseaseTreatment;
 	
-	@Column(name="date_time_of_admission")
-//	@NotBlank(message = "Admission Date-Time is required")
-	String admissionDate;
-	@Column(name="date_time_of_discharge")
-//	@NotBlank(message = "Discharge Date-Time is required")
-	String dischargeDate;
+	@Column(name = "alcohol_smoking_tobacco")
+	private String alcoholSmokingTobacco;
+	@Column(name = "description")
+	private String description;
 	
-	@Column(name="room_rent_per_day")
-//	@NotBlank(message = "Room Rent is required")
-	int roomRentPerDay;
-//	@NotBlank(message = "Type of room is required")
-	@Column(name="type_of_room")
-	String roomType;
-	
-	@Column(name="payment_mode")
-//	@NotBlank(message = "Payment Mode is required")
-	String paymentMode;
-	@Column(name="any_discount_on_hospital_bill")
-//	@NotBlank(message = "discount field is required")
-	int HospitalBillDiscount;
-	@Column(name="total_hospital_bill")
-//	@NotBlank(message = "Total Hospital Bill is required")
-	int totalHospitalBill;
-	
-	@Column(name="Doctor_Name")
-//	@NotBlank(message = "Doctor Name is required")
-	String doctorName;
-	@Column(name="questionnaire_date_time")
-//	@NotBlank(message = "Questionnaire Date is required")
-	String questionnaireDate;
-	@Column(name="case_type")
-	String caseType;
-
 }

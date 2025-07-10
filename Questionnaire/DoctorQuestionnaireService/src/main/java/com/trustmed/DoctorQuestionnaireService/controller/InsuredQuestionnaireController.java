@@ -43,7 +43,7 @@ public class InsuredQuestionnaireController {
 	private static final Logger logger = LoggerFactory.getLogger(InsuredQuestionnaireController.class);
 	
 	@PostMapping("/create")
-	ResponseEntity<ApiResponse<InsuredQuestionnaire>> createTreatingDoctor(@Valid @RequestBody InsuredQuestionnaire insuredQuestionnaire){
+	ResponseEntity<ApiResponse<InsuredQuestionnaire>> createInsuredQuestionnaire(@Valid @RequestBody InsuredQuestionnaire insuredQuestionnaire){
 		logger.info("======================================*******************======================================");
 		logger.info("======================================*******************======================================");
 		logger.info("Creating insured record with claimNumber: {}", insuredQuestionnaire);

@@ -60,7 +60,7 @@ public class FamilyDoctorQuestionnaire {
 	String heartDiseaseRx;
 	
 	@Column(name="Questionnaire_Date")
-	String questionnaireueDate;
+	String questionnaireDate;
 	
 	@Column(name="Doctor_Name")
 	String doctorName;

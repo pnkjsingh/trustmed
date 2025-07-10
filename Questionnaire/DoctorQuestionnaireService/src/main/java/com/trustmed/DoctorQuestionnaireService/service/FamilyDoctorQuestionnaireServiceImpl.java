@@ -115,7 +115,7 @@ public class FamilyDoctorQuestionnaireServiceImpl implements FamilyDoctorQuestio
 				familyDoctorques.setRespiratoryIllnessSince(familyDoctor.getRespiratoryIllnessRx());
 				familyDoctorques.setRespiratoryIllnessRx(familyDoctor.getRespiratoryIllnessSince());
 				
-				familyDoctorques.setQuestionnaireueDate(familyDoctor.getQuestionnaireueDate());
+				familyDoctorques.setQuestionnaireDate(familyDoctor.getQuestionnaireDate());
 				
 				return familydoctorRepository.save(familyDoctorques);
 	}

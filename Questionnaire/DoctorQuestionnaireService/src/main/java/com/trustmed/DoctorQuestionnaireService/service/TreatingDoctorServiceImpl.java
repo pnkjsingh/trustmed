@@ -69,46 +69,71 @@ public class TreatingDoctorServiceImpl implements TreatingDoctorService {
 //		if(result.isPresent()) {
 //			return result.map(doctor->{
 //			Update Fields
+				doctor.setCaseType(treatingDoctor.getCaseType());
+				doctor.setHospitalName(treatingDoctor.getHospitalName());
+				doctor.setChiefComplained(treatingDoctor.getChiefComplained());
+				doctor.setComplaintsDuration(treatingDoctor.getComplaintsDuration());
+				
+				doctor.setDoctorName(treatingDoctor.getDoctorName());
+				doctor.setDiagnosisAsPerDoctor(treatingDoctor.getDiagnosisAsPerDoctor());
+				doctor.setTestsBeforeOrDuringHospitalization(treatingDoctor.getTestsBeforeOrDuringHospitalization());
+				
+				doctor.setRoomRentPerDay(treatingDoctor.getRoomRentPerDay());
+				doctor.setRoomType(treatingDoctor.getRoomType());
+				
+				doctor.setPaymentMode(treatingDoctor.getPaymentMode());
+				doctor.setTotalHospitalBill(treatingDoctor.getTotalHospitalBill());
+				doctor.setHospitalBillDiscount(treatingDoctor.getHospitalBillDiscount());
+				
+				doctor.setIdentityProof(treatingDoctor.getIdentityProof());
+				doctor.setIdNumber(treatingDoctor.getIdNumber());
+
+				doctor.setDischargeDate(treatingDoctor.getDischargeDate());
+				doctor.setQuestionnaireDate(treatingDoctor.getQuestionnaireDate());
 				doctor.setAdmissionDate(treatingDoctor.getAdmissionDate());
+
 				doctor.setArthritis(treatingDoctor.isArthritis());
 				doctor.setArthritisSince(treatingDoctor.getArthritisSince());
 				doctor.setArthritisTreatment(treatingDoctor.getArthritisTreatment());
-				doctor.setCancer(treatingDoctor.isArthritis());
+				
+				doctor.setCancer(treatingDoctor.isCancer());
 				doctor.setCancerSince(treatingDoctor.getCancerSince());
 				doctor.setCancerTreatment(treatingDoctor.getCancerTreatment());
-				doctor.setCaseType(treatingDoctor.getCaseType());
+
 				doctor.setCkd(treatingDoctor.isCkd());
 				doctor.setCkdSince(treatingDoctor.getCkdSince());
 				doctor.setCkdTreatment(treatingDoctor.getCkdTreatment());
+
 				doctor.setDiabetesMellitus(treatingDoctor.isDiabetesMellitus());
 				doctor.setDiabetesSince(treatingDoctor.getDiabetesSince());
 				doctor.setDiabetesTreatment(treatingDoctor.getDiabetesTreatment());
-				doctor.setDischargeDate(treatingDoctor.getDischargeDate());
-				doctor.setDoctorName(treatingDoctor.getDoctorName());
+
 				doctor.setHbpSince(treatingDoctor.getHbpSince());
 				doctor.setHbpTreatment(treatingDoctor.getHbpTreatment());
 				doctor.setHeartDisease(treatingDoctor.isHeartDisease());
+
 				doctor.setHeartDiseaseSince(treatingDoctor.getHeartDiseaseSince());
 				doctor.setHeartDiseaseTreatment(treatingDoctor.getHeartDiseaseTreatment());
 				doctor.setHighBloodPressure(treatingDoctor.isHighBloodPressure());
-				doctor.setHospitalBillDiscount(treatingDoctor.getHospitalBillDiscount());
+
 				doctor.setNeurologicalIllness(treatingDoctor.isNeurologicalIllness());
 				doctor.setNeurologicalIllnessSince(treatingDoctor.getNeurologicalIllnessSince());
 				doctor.setNeurologicalIllnessTreatment(treatingDoctor.getNeurologicalIllnessTreatment());
-				doctor.setOtherdisease(treatingDoctor.isOtherdisease());
-				doctor.setOtherdiseasesince(treatingDoctor.getOtherdiseasesince());
-				doctor.setOtherdiseasetreatment(treatingDoctor.getOtherdiseasetreatment());
-				doctor.setPaymentMode(treatingDoctor.getPaymentMode());
-				doctor.setQuestionnaireDate(treatingDoctor.getQuestionnaireDate());
+
+				doctor.setOtherDisease(treatingDoctor.isOtherDisease());
+				doctor.setOtherDiseaseSince(treatingDoctor.getOtherDiseaseSince());
+				doctor.setOtherDiseaseTreatment(treatingDoctor.getOtherDiseaseTreatment());
+
 				doctor.setRespiratoryIllness(treatingDoctor.isRespiratoryIllness());
 				doctor.setRiSince(treatingDoctor.getRiSince());
 				doctor.setRiTreatment(treatingDoctor.getRiTreatment());
-				doctor.setRoomRentPerDay(treatingDoctor.getRoomRentPerDay());
-				doctor.setRoomType(treatingDoctor.getRoomType());
+
 				doctor.setThyroidIllness(treatingDoctor.isThyroidIllness());
 				doctor.setThyroidIllnessSince(treatingDoctor.getThyroidIllnessSince());
 				doctor.setThyroidIllnessTreatment(treatingDoctor.getThyroidIllnessTreatment());
-				doctor.setTotalHospitalBill(treatingDoctor.getTotalHospitalBill());
+
+				doctor.setAlcoholSmokingTobacco(treatingDoctor.getAlcoholSmokingTobacco());
+				doctor.setDescription(treatingDoctor.getDescription());
 				
 				return doctorRepository.save(doctor);
 				
