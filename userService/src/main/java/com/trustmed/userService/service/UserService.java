@@ -22,5 +22,7 @@ public interface UserService {
     public void updateUserStatus(String username, Active status);
 
 	public List<User> getUsersByStatus(Active status);
+	
+	List<String> getAllFullNames();
 
 }

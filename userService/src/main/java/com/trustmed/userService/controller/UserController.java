@@ -42,12 +42,6 @@ public class UserController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(UserController.class);
 
-/*	@PostMapping("/create")
-	public ResponseEntity<User> createUser(@RequestBody User user){
-		User user1=userService.saveUser(user);
-		return ResponseEntity.status(HttpStatus.CREATED).body(user1);
-	}
-*/
 	@PostMapping("/create")
 	public ResponseEntity<ApiResponse<User>> createUser(@Valid @RequestBody User user) {
 		logger.info("Creating new user- ");
@@ -63,13 +57,6 @@ public class UserController {
 		}
     }
 
-/*	
-	@GetMapping("/getAll")
-	public ResponseEntity<List<User>> getAllUser(){
-		List<User> userList=userService.getAllUser();
-		return ResponseEntity.ok(userList);
-	}
-*/
 	@GetMapping("/getAll")
 	public ResponseEntity<ApiResponse<List<User>>> getAllUsers() {
 		logger.info("fetching all users");
@@ -78,14 +65,6 @@ public class UserController {
 		return ResponseEntity.ok(new ApiResponse<>(200, "User list fetched successfully", Instant.now(), users));
 	}
 	
-/*
-	@GetMapping("/get/{userName}")
-	public ResponseEntity<Optional<User>> getById(@PathVariable String userName){
-		Optional<User> user=userService.getUserByUserName(userName);
-		return ResponseEntity.ok(user);
-	}
-*/
-
 	@GetMapping("/get/{userName}")
 	public ResponseEntity<ApiResponse<User>> getUserByUsername(@PathVariable String userName) {
 	Optional<User> user = userService.getUserByUserName(userName);
@@ -98,17 +77,6 @@ public class UserController {
 		});
 	}
 
-/*	@DeleteMapping("delete/{userName}")
-	public ResponseEntity<String> deleteByUserName(@PathVariable String userName){
-		Optional<User> user=userService.getUserByUserName(userName);
-		
-		if(user.isEmpty()) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User Name : " + userName + " not found.");
-		}
-		userService.deleteUser(userName);
-		return ResponseEntity.ok("User: \""+userName+"\" deleted successfully.");
-	}
-*/
 	@DeleteMapping("/delete/{userName}")
 	public ResponseEntity<ApiResponse<?>> deleteUser(@PathVariable String userName) {
 		
@@ -125,15 +93,6 @@ public class UserController {
 		}
 	}
 	  
-/*
-	@PutMapping("update/{userName}")
-	public ResponseEntity<User> updateUser(@PathVariable String userName,@RequestBody User userDetails){
-		Optional<User> user= userService.updateUser(userName, userDetails);
-				
-		return user.map(ResponseEntity::ok).orElseThrow(()-> new NotFoundException("User not found with userName: "+userName));
-		
-	}
-*/
 	@PutMapping("/update/{userName}")
 	public ResponseEntity<ApiResponse<User>> updateUser(@PathVariable String userName, @Valid @RequestBody User updatedUser) {
 		try {
@@ -213,4 +172,11 @@ public class UserController {
 		logger.info("Inactive user list fetched successfully! ");
 		return ResponseEntity.ok(new ApiResponse<>(200, "Inactive user list fetched successfully", Instant.now(), inactiveUsers));
 	}
+
+	@GetMapping("/getAll/fullNames")
+	public ResponseEntity<ApiResponse<List<String>>> getAllFullNames() {
+		List<String> names = userService.getAllFullNames();
+		return ResponseEntity.ok(new ApiResponse<>(200, "Full names fetched successfully", Instant.now(), names));
+	}
+
 }

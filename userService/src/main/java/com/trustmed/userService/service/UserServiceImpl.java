@@ -3,7 +3,8 @@ package com.trustmed.userService.service;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.trustmed.userService.entity.User;
@@ -19,8 +20,14 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UserServiceImpl implements UserService{
 	
-	@Autowired
+//	@Autowired
+//	private final UserRepository userRepository;
+//	
+//	@Autowired
+//	private PasswordEncoder passwordEncoder;
+
 	private final UserRepository userRepository;
+	private final PasswordEncoder passwordEncoder;
 
 	@Override
 	public User createUser(User user) {
@@ -34,16 +41,15 @@ public class UserServiceImpl implements UserService{
 		if (userRepository.findByEmail(user.getEmail()).isPresent()) {
 			throw new BadRequestException("Email already registered: " + user.getEmail());
 		}
+		
+		// Encrypt password
+		user.setPassword(passwordEncoder.encode(user.getPassword()));
+		
 		return userRepository.save(user);
 	}
 
 	public List<User> getAllUser() {
-		List<User> result= userRepository.findAll();
-//		if(result.isEmpty()) {
-//			throw new NotFoundException("No User Found!");
-//		}
-
-		return result;
+		return userRepository.findAll();
 	}
 
 	public Optional<User> getUserByUserName(String userName) {
@@ -80,18 +86,22 @@ public class UserServiceImpl implements UserService{
 		if (updatedUser == null || userName == null) {
 			throw new BadRequestException("User details or User Name cannot be null");
 		}
-	    User existingUser = userRepository.findById(userName)
-	        .orElseThrow(() -> new NotFoundException("User not found with username: " + userName));
+		User existingUser = userRepository.findById(userName)
+	    		.orElseThrow(() -> new NotFoundException("User not found with username: " + userName));
 
-	    // Restrict updates on userName and email
-	    updatedUser.setUserName(existingUser.getUserName());
-	    updatedUser.setEmail(existingUser.getEmail());
+		// Restrict updates on userName and email
+		updatedUser.setUserName(existingUser.getUserName());
+		updatedUser.setEmail(existingUser.getEmail());
+		updatedUser.setFullName(existingUser.getFullName());
 
 	    // Only updatable fields
-	    existingUser.setPassword(updatedUser.getPassword());
-	    existingUser.setRole(updatedUser.getRole());
-	    existingUser.setActive(updatedUser.getActive());
-
+//		existingUser.setPassword(updatedUser.getPassword());
+		// Encrypt the updated password before saving
+		existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
+		existingUser.setRole(updatedUser.getRole());
+		existingUser.setActive(updatedUser.getActive());
+	    existingUser.setPhoneNumber(updatedUser.getPhoneNumber());
+//	    existingUser.setProfilePicture(updatedUser.getProfilePicture());
 	    return userRepository.save(existingUser);
 	}
 	
@@ -106,4 +116,10 @@ public class UserServiceImpl implements UserService{
 	public List<User> getUsersByStatus(Active status) {
 	    return userRepository.findByActive(status);
 	}
+	
+	@Override
+	public List<String> getAllFullNames() {
+	    return userRepository.findAllFullNames(); // or findByFullNameIsNotNull()
+	}
+
 }
