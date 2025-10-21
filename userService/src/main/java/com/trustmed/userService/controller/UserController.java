@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,7 +29,7 @@ import com.trustmed.userService.service.UserService;
 
 import jakarta.validation.Valid;
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "http://localhost:5173") //commented Since Apigateway handling it.
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -66,15 +67,17 @@ public class UserController {
 	}
 	
 	@GetMapping("/get/{userName}")
-	public ResponseEntity<ApiResponse<User>> getUserByUsername(@PathVariable String userName) {
-	Optional<User> user = userService.getUserByUserName(userName);
-	return user.map(value ->{
-		logger.info("User found with username: {}", userName);
-		return ResponseEntity.ok(new ApiResponse<>(200, "User found", Instant.now(), value));
-		}).orElseThrow(() -> {
-			logger.info("User not found with username: {}: {}", userName);
-			return new NotFoundException("User not found with username: " + userName);
-		});
+	public ResponseEntity<ApiResponse<User>> getUserByUsername(@PathVariable String userName, 
+			@RequestHeader("X-User-Name") String loggedInUser, @RequestHeader("X-User-Role") String role) {
+		System.out.println("Inside User get");
+		Optional<User> user = userService.getUserByUserName(userName);
+		return user.map(value ->{
+			logger.info("User found with username: {}", userName);
+			return ResponseEntity.ok(new ApiResponse<>(200, "User found", Instant.now(), value));
+			}).orElseThrow(() -> {
+				logger.info("User not found with username: {}: {}", userName);
+				return new NotFoundException("User not found with username: " + userName);
+			});
 	}
 
 	@DeleteMapping("/delete/{userName}")
@@ -92,7 +95,7 @@ public class UserController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}
-	  
+
 	@PutMapping("/update/{userName}")
 	public ResponseEntity<ApiResponse<User>> updateUser(@PathVariable String userName, @Valid @RequestBody User updatedUser) {
 		try {
