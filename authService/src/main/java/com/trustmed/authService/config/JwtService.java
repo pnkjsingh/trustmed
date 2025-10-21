@@ -25,7 +25,7 @@ public class JwtService {
 				.claim("role", user.getRole().name())
 				.setIssuedAt(new Date())
 				.setExpiration(new Date(System.currentTimeMillis() + expiration))
-				.signWith(getSignInKey())
+				.signWith(getSignInKey(),SignatureAlgorithm.HS256)
 				.compact();
 	}
 
