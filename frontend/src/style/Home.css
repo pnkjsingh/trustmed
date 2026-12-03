@@ -1,0 +1,183 @@
+/* Basic Page Setup
+.home-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+  background-color: #f4f7f9;
+  color: #333;
+}
+
+.hero-header {
+  background-color: #004466;
+  color: white;
+  padding: 10px 20px;
+  text-align: center;
+}
+
+.home-title {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.home-subtitle {
+  font-size: 1.2rem;
+}
+
+.intro-section {
+  background-color: #f9f9f9;
+  padding: 20px 20px;
+  text-align: center;
+}
+
+.features-section {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding: 30px 20px;
+  background-color: #ffffff;
+}
+
+.feature-box {
+  width: 280px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.dashboard-button{
+  text-align: 'center';
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 1cm;
+
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  background-color: #004466;
+  color: white;
+}
+
+ */
+
+
+ /* Base container with full height and padding */
+.home-container {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f4f7f9;
+  color: #333;
+  padding: 2vw;
+  box-sizing: border-box;
+}
+
+/* Hero Header */
+.hero-header {
+  background-color: #004466;
+  color: white;
+  padding: 20px 10px;
+  text-align: center;
+}
+.home-title {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+.home-subtitle {
+  font-size: 1.2rem;
+}
+
+/* Intro Section */
+.intro-section {
+  background-color: #f9f9f9;
+  padding: 20px;
+  text-align: center;
+}
+.intro-section h2 {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+}
+.intro-section p {
+  max-width: 90%;
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Features Section */
+.features-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 30px 10px;
+  background-color: #ffffff;
+}
+.feature-box {
+  width: min(90%, 280px);
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  text-align: center;
+  background-color: #fefefe;
+}
+
+/* Dashboard Button */
+.dashboard-button {
+  display: flex;
+  justify-content: center;
+  margin: 30px auto;
+}
+.dashboard-button button {
+  background-color: #004466;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  width: 80%;
+  max-width: 300px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 20px;
+  background-color: #004466;
+  color: white;
+  margin-top: auto;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+  .home-title {
+    font-size: 2rem;
+  }
+  .home-subtitle {
+    font-size: 1rem;
+  }
+  .intro-section h2 {
+    font-size: 1.5rem;
+  }
+  .dashboard-button button {
+    width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-title {
+    font-size: 1.7rem;
+  }
+  .feature-box {
+    width: 100%;
+  }
+  .dashboard-button {
+    margin-bottom: 50px;
+  }
+}
+

@@ -1,0 +1,43 @@
+.about-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background-color: #f4f7f9;
+}
+
+.about-header {
+  background-color: #004466;
+  color: white;
+  text-align: center;
+  padding: 10px 20px;
+}
+
+.about-title {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.about-subtitle {
+  font-size: 1.2rem;
+}
+
+.about-section {
+  flex: 1;
+  padding: 40px 0;
+}
+
+.about-content {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  color: #333;
+}
+
+.about-footer {
+  background-color: #004466;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}

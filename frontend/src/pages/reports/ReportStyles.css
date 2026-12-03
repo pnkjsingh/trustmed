@@ -1,0 +1,117 @@
+.report-container {
+  padding: 1%;
+}
+
+.report-container h2 {
+  text-align: center;
+  color: #023e8a;
+  /* margin-bottom: 20px; */
+}
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1%;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #ccc;
+  /* padding: 10px; */
+  text-align: left;
+}
+
+.export-button {
+  margin-bottom: 10px;
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.export-button:hover {
+  background-color: #0056b3;
+}
+
+.spinner {
+  font-size: 18px;
+  color: #555;
+  padding: 20px;
+}
+
+.pagination {
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  margin: 0 5px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+.pagination button:disabled {
+  background-color: #ccc;
+}
+
+/* .form-group {
+  margin-bottom: 10px;
+} */
+
+/* Search input style with light blue background */
+.search-input {
+  padding: 8px;
+  width: 300px;
+  margin-right: 10px;
+  background-color: lightblue;
+  color: #023e8a;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.search-label {
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: black;
+  font-size: 16px;
+}
+
+.search-select {
+  padding: 8px;
+  width: 200px;
+  background-color: #e0f0ff; /* light blue background */
+  color: #023e8a;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 10px;
+  font-size: 16px;
+}
+
+.date-input {
+  /* padding: 8px; */
+  background-color: #007bff; /* light blue */
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 10px;
+  font-size: 16px;
+}
+
+/* Search button style */
+.search-button {
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-Left: 1rem;
+}
+
+.search-button:hover {
+  background-color: #0056b3;
+}
+

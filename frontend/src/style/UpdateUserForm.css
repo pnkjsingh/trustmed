@@ -1,0 +1,96 @@
+/* src/style/UpdateUserForm.css */
+
+.update-user-form-container {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 30px;
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.update-user-form-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #004466;
+  font-size: 24px;
+}
+
+.update-user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.update-user-form label {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #333;
+}
+
+.update-user-form input,
+.update-user-form select {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+  color: #000;              /* Make text black */
+  background-color: #fdfdfd; /* Light background */
+}
+
+.update-user-form input[disabled],
+.update-user-form select[disabled] {
+  background-color: #eee;
+  color: #777;
+  cursor: not-allowed;
+}
+
+.update-user-form button {
+  background-color: #004466;
+  color: #fff;
+  padding: 12px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background-color 0.3s ease;
+}
+
+.update-user-form input::placeholder {
+  color: #888; /* for placeholder visibility */
+}
+
+.update-user-form button:hover {
+  background-color: #006080;
+}
+
+/* .success-message {
+  color: green;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.error-message {
+  color: red;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 15px;
+} */
+
+.success-message {
+  color: green;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.error-message {
+  color: red;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}

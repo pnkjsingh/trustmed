@@ -1,0 +1,103 @@
+.insured-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.insured-content {
+  flex: 1;
+  padding: 30px;
+  background-color: #ffffff;
+  color: #004466;
+}
+
+.insured-content h2 {
+  text-align: center;
+  color: #023e8a;
+  margin-bottom: 25px;
+}
+
+.insured-form {
+  display: flex;
+  flex-direction: column;
+  background: #65c1f3;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 200px;
+}
+
+.form-group label {
+  font-weight: bold;
+  /* margin-bottom: 5px; */
+  text-transform: capitalize;
+}
+
+input[type="text"][readonly],
+input[type="datetime-local"][readonly] {
+  font-size: 1rem;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="datetime-local"],
+select,
+textarea {
+  padding: 6px;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+input[type="checkbox"] {
+  width: 2px;
+  height: 2px;
+}
+
+.checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-button {
+  padding: 10px 20px;
+  background-color: #004466;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.update-button:hover {
+  background-color: #003344;
+}
+
+.center-button {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.section-heading {
+  text-align: center;
+  margin: 20px 0 10px;
+  font-weight: bold;
+  color: #023e8a;
+}

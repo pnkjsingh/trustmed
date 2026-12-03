@@ -1,0 +1,68 @@
+/* src/style/OperationsDashboard.css */
+
+.dashboard-container {
+    display: flex;
+    height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar {
+    width: 15%;
+    background: linear-gradient(to bottom, #0077b6, #00b4d8);
+    color: white;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.sidebar h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid white;
+    padding-bottom: 10px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.sidebar li:hover {
+    background-color: white;
+    color: #0077b6;
+}
+
+.sidebar li.active {
+    background-color: white;
+    color: #0077b6;
+    font-weight: bold;
+}
+
+.main-content {
+    width: 80%;
+    padding: 30px;
+    /* background: linear-gradient(to right, #ade8f4, #ade8f4); */
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.main-content h1 {
+    font-size: 24px;
+    color: #023e8a;
+    margin-bottom: 20px;
+}
+
+.content-box {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    min-height: 300px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}

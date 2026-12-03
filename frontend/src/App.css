@@ -1,0 +1,13 @@
+/* .app-container {
+  background-color: white;
+  min-height: 100vh;
+} */
+
+/* App container now fully responsive */
+.app-container {
+  background-color: white;
+  min-height: 100dvh;
+  min-width: 100vw;
+  overflow-x: hidden;
+  font-family: Arial, sans-serif;
+}

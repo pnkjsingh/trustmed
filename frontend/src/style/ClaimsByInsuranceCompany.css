@@ -1,0 +1,47 @@
+/* ClaimsByInsuranceCompany.css */
+.claims-company-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.claims-company-container h2 {
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.claims-company-container ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.claims-company-container li {
+  background-color: #ffffff;
+  margin-bottom: 12px;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.claims-company-container strong {
+  color: #222;
+}
+
+.claims-company-container button {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 14px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.claims-company-container button:hover {
+  background-color: #0056b3;
+}

@@ -1,0 +1,156 @@
+/* src/style/OperationsSidebar.css */
+/*
+.operations-sidebar {
+  width: 15%;
+  background: linear-gradient(to bottom, #0077b6, #00b4d8);
+  color: white;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.operations-sidebar h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid white;
+  padding-bottom: 10px;
+}
+
+.operations-sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.operations-sidebar li {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.operations-sidebar li:hover {
+  background-color: white;
+  color: #0077b6;
+}
+
+.operations-sidebar li.active {
+  background-color: white;
+  color: #0077b6;
+  font-weight: bold;
+}
+*/
+
+/*  src/style/OperationsSidebar.css */
+
+.operations-sidebar {
+  width: 15%;
+  background: linear-gradient(to bottom, #0077b6, #00b4d8);
+  color: white;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.operations-sidebar h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid white;
+  padding-bottom: 10px;
+}
+
+.operations-sidebar ul {
+  list-style: none;
+  padding: 0;
+}
+
+.operations-sidebar li {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.operations-sidebar li:hover {
+  background-color: white;
+  color: #0077b6;
+}
+
+.operations-sidebar li.active {
+  background-color: white;
+  color: #0077b6;
+  font-weight: bold;
+}
+
+
+
+/* Style for dropdown inside sidebar */
+.dropdown-label {
+  position: relative;
+  padding-left: 10px;
+}
+
+.dropdown {
+  list-style-type: none;
+  padding-left: 15px;
+  margin-top: 5px;
+}
+
+.dropdown li {
+  margin-top: 5px;
+}
+
+.sidebar ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.sidebar li {
+  padding: 8px 12px;
+  position: relative;
+}
+
+.dropdown-label {
+  position: relative;
+}
+
+.dropdown-title {
+  cursor: pointer;
+  font-weight: bold;
+  display: block;
+}
+
+.dropdown {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  background-color: #0077b6;
+  padding: 10px 0;
+  min-width: 180px;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateX(10px);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease-in-out;
+  z-index: 100;
+  color: white;
+}
+
+.dropdown-label:hover .dropdown {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.dropdown li {
+  padding: 8px 16px;
+  white-space: nowrap;
+}
+
+.dropdown li:hover {
+  background-color: white;
+}
+
+.active {
+  background-color: #0077b6;
+  font-weight: bold;
+}

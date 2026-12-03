@@ -1,0 +1,57 @@
+/* AllClaimsReport.css */
+.all-claims-container {
+  padding: 20px;
+  background-color: #f4f6f8;
+  border-radius: 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.all-claims-container h2 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 24px;
+}
+
+.claim-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+.claim-table th,
+.claim-table td {
+  border: 1px solid #d1d1d1;
+  padding: 12px;
+  text-align: left;
+}
+
+.claim-table th {
+  background-color: #e2e6ea;
+  color: #333;
+}
+
+.claim-table tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.actions button {
+  padding: 10px 16px;
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.actions button:hover {
+  background-color: #1c5980;
+}

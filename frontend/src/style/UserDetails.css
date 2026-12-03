@@ -1,0 +1,51 @@
+/* src/style/UserDetails.css */
+
+.user-details-heading {
+    text-align: center;
+    font-size: 24px;
+    color: #023e8a;
+    margin-bottom: 20px;
+}
+
+.user-card {
+  background-color: #5db8ea;
+  padding: 24px 32px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  max-width: 600px;
+  margin: 0 auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 1.05rem;
+  color: #333;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed black;
+}
+
+.user-row strong {
+  color: #ffffff;
+  font-weight: 600;
+  width: 40%;
+}
+
+.user-row span {
+  width: 55%;
+  text-align: left;
+  color: white;
+}
+
+.error {
+  color: red;
+  text-align: center;
+}

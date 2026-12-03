@@ -1,0 +1,73 @@
+/* src/style/ClaimDetailsPage.css */
+
+.claim-details-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.claim-details-content {
+  flex: 1;
+  padding: 30px;
+  background-color: #ffffff;
+  color: #1976d2;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.claim-details-table {
+  width: 80%;
+  border-collapse: collapse;
+  margin-top: 25px;
+  margin: auto;
+  color: white;
+}
+
+.claim-details-table td {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+}
+
+.insured-button {
+  margin-top: 25px;
+  margin-left: 2in;
+  padding: 10px 20px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.family-dr-button {
+  margin-top: 25px;
+  margin-left: 2in;
+  padding: 10px 20px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.treating-dr-button {
+  margin-top: 25px;
+  margin-left: 2in;
+  padding: 10px 20px;
+  background-color: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.insured-button:hover {
+  background-color: #125ea6;
+}
+
+.family-dr-button:hover {
+  background-color: #125ea6;
+}
+
+.treating-dr-button:hover {
+  background-color: #125ea6;
+}
