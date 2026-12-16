@@ -1,40 +1,42 @@
 package com.trustMed.claimService.exception;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ErrorDetails {
 	
-	private LocalDateTime timestamp;
+	private int statusCode;
+	
+	private Instant timestamp;
+	
 	private String message;
+	
 	private String details;
-	public LocalDateTime getTimestamp() {
-		return timestamp;
-	}
-	public String getMessage() {
-		return message;
-	}
-	public String getDetails() {
-		return details;
-	}
-	public void setTimestamp(LocalDateTime timestamp) {
-		this.timestamp = timestamp;
-	}
-	public void setMessage(String message) {
-		this.message = message;
-	}
-	public void setDetails(String details) {
-		this.details = details;
-	}
 	
-	public ErrorDetails() {
-		super();
-		// TODO Auto-generated constructor stub
-	}
+	private Map<String, List<String>> errors;
 	
-	public ErrorDetails(LocalDateTime timestamp, String message, String details) {
-		super();
-		this.timestamp = timestamp;
-		this.message = message;
-		this.details = details;
+	public ErrorDetails(
+			int statusCode, 
+			String message,
+			String details) {
+		
+		this.statusCode=statusCode;
+		this.message=message;
+		this.timestamp=Instant.now();
+		this.details=details;
 	}
 }
