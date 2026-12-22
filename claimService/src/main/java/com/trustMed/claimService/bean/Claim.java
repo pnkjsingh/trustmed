@@ -4,14 +4,16 @@ import java.sql.Date;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -21,71 +23,50 @@ import lombok.ToString;
 @Table(name = "Claim")
 @Setter
 @Getter
-@ToString
+@ToString(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 public class Claim {
 
+	@NotBlank(message = "Claim Number is required")
 	@Id
-//	@GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "claim_number")
+    @Column(name = "claim_number", nullable=false)
+	@ToString.Include
     private String claimNumber;
 
-	@NotNull
-	@Column(name = "claim_amount")
+	@Positive(message="Claim amount must be greater than zero")
+	@Column(name = "claim_amount", nullable=false)
     private double claimAmount;
 
-	@NotNull
-	@Column(name = "claim_date")
+	@NotNull(message = "Claim date is required")
+	@Column(name = "claim_date", nullable=false)
     private Date claimDate;
 
 	@Column(name = "assigned_to")
     private String assignedTo;
 
-	// Define the many-to-one relationship with Insurance
-    @NotNull
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "insurance_id")
+//	Many claims can belong to one insurance policy.
+//	Commented on 17/12/26
+	@NotNull(message = "Insurance is required")
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            optional = false
+    )
+    @JoinColumn(
+            name = "insurance_id",
+            nullable = false
+    )
     @JsonBackReference
     private Insurance insurance;
 
-	/*
-	 * // Define the one-to-one relationship with Treating Doctor Questionnaire
-	 * 
-	 * @OneToOne(mappedBy = "claim", cascade = CascadeType.ALL)
-	 * 
-	 * @JoinColumn(name="FamilyDrQuestionnaire_id")
-	 * 
-	 * @JsonBackReference private FamilyDoctorQuestionnaire familyDrQuestionnaire;
-	 * 
-	 * // Define the one-to-one relationship with InsuredQuestionnaire
-	 * 
-	 * @OneToOne(mappedBy = "claim", cascade = CascadeType.ALL, orphanRemoval =
-	 * true)
-	 * 
-	 * @JoinColumn(name="insuredQuestionnaire_id")
-	 * 
-	 * @JsonBackReference private InsuredQuestionnaire insuredQuestionnaire;
-	 * 
-	 * // Define the one-to-one relationship with Treating Doctor Questionnaire
-	 * 
-	 * @OneToOne(mappedBy = "claim", cascade = CascadeType.ALL)
-	 * 
-	 * @JoinColumn(name="TreatingDrQuestionnaire_id")
-	 * 
-	 * @JsonBackReference private TreatingDrQuestionnaire treatingDrQuestionnaire;
-	 */
-
-	public Claim(String claimNumber, @NotNull double claimAmount, @NotNull Date claimDate, String assignedTo,
-			@NotNull Insurance insurance/*, InsuredQuestionnaire insuredQuestionnaire, FamilyDoctorQuestionnaire familyDrQuestionnaire, TreatingDrQuestionnaire treatingDrQuestionnaire	*/) {
-		super();
+//	Parameterized constructor
+	public Claim(String claimNumber, double claimAmount,
+			Date claimDate, String assignedTo,
+			Insurance insurance) {
+//		super();
 		this.claimNumber = claimNumber;
 		this.claimAmount = claimAmount;
 		this.claimDate = claimDate;
 		this.assignedTo = assignedTo;
 		this.insurance = insurance;
-//		this.insuredQuestionnaire = insuredQuestionnaire;
-//		this.familyDrQuestionnaire = familyDrQuestionnaire;
-//		this.treatingDrQuestionnaire = treatingDrQuestionnaire;
 	}
-	
 }

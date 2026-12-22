@@ -171,5 +171,41 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 //		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
 //		
 //	}
-	
+
+	@ExceptionHandler(InsuranceConflictException.class)
+	public ResponseEntity<ErrorDetails> handleInsuranceConflictException(
+			InsuranceConflictException exception,
+			WebRequest request) {
+
+		ErrorDetails errorDetails = new ErrorDetails(
+				HttpStatus.CONFLICT.value(),
+				exception.getMessage(),
+				request.getDescription(false)
+		);
+
+		return new ResponseEntity<>(
+				errorDetails,
+				HttpStatus.CONFLICT
+		);
+	}
+
+	// Handle insurance creation retry exhaustion
+	@ExceptionHandler(ConcurrentInsuranceCreationException.class)
+	public ResponseEntity<ErrorDetails> handleConcurrentInsuranceCreationException(
+			ConcurrentInsuranceCreationException exception,
+			WebRequest request) {
+
+		logger.warn("Insurance creation retries exhausted", exception);
+
+		ErrorDetails errorDetails = new ErrorDetails(
+				HttpStatus.SERVICE_UNAVAILABLE.value(),
+				"Unable to process claim creation at this time. Please retry.",
+				request.getDescription(false)
+		);
+
+		return new ResponseEntity<>(
+				errorDetails,
+				HttpStatus.SERVICE_UNAVAILABLE
+		);
+	}
 }
