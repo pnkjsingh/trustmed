@@ -3,25 +3,26 @@ package com.trustmed.userService.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.trustmed.userService.dto.CreateUserRequest;
+import com.trustmed.userService.dto.UpdateUserRequest;
 import com.trustmed.userService.entity.User;
 import com.trustmed.userService.enums.Active;
 
 public interface UserService {
 
-	public User createUser(User user);
+	User createUser(CreateUserRequest  request);
 
-	public List<User> getAllUser();
+	List<User> getAllUser();
 
-	public Optional<User> getUserByUserName(String userName);
+	Optional<User> getUserByUserName(String userName);
 
-	public void deleteUser(String userName);
+	void deleteUser(String userName);
 
-//	Optional<User> updateUser(String userName, User userDetails);
-	public User updateUser(String userName, User userDetails);
-	
-    public void updateUserStatus(String username, Active status);
+	User updateUser(String userName, UpdateUserRequest  request);
 
-	public List<User> getUsersByStatus(Active status);
+	void updateUserStatus(String username, Active status);
+
+	List<User> getUsersByStatus(Active status);
 	
 	List<String> getAllFullNames();
 

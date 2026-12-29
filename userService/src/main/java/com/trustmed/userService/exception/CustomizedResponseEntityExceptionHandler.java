@@ -11,29 +11,32 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHandler{
-	
-	@ExceptionHandler(NotFoundException.class)
-	public ResponseEntity<ErrorDetails> handleNotFoundException(NotFoundException exception, WebRequest request) throws Exception{
-		ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
-				exception.getMessage(), request.getDescription(false));
-		return new ResponseEntity<>(errorDetails , HttpStatus.NOT_FOUND);
-	}
-	
-	@ExceptionHandler(BadRequestException.class)
-	public ResponseEntity<ErrorDetails> handleBadRequestException(BadRequestException exception, WebRequest request) throws Exception{
-		ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
-				exception.getMessage(), request.getDescription(false));
-		return new ResponseEntity<>(errorDetails , HttpStatus.BAD_REQUEST);
-	}
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorDetails> handleNotFoundException(NotFoundException exception, WebRequest request) throws Exception{
+        ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
+                exception.getMessage(), request.getDescription(false));
+        return new ResponseEntity<>(errorDetails , HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ErrorDetails> handleBadRequestException(BadRequestException exception, WebRequest request) throws Exception{
+        ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
+                exception.getMessage(), request.getDescription(false));
+        return new ResponseEntity<>(errorDetails , HttpStatus.BAD_REQUEST);
+    }
 
 
-	@ExceptionHandler(Exception.class)
-	public final ResponseEntity<ErrorDetails> handleAllExceptions(Exception ex, WebRequest request) throws Exception {
-		ErrorDetails errorDetails = new ErrorDetails(LocalDateTime.now(), 
-				ex.getMessage(), request.getDescription(false));
-		
-		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
-		
-	}
-	
+    @ExceptionHandler(Exception.class)
+    public final ResponseEntity<ErrorDetails> handleAllExceptions(
+            Exception ex, WebRequest request) {
+
+        ErrorDetails errorDetails = new ErrorDetails(
+                LocalDateTime.now(),
+                "An unexpected internal server error occurred",
+                request.getDescription(false)
+        );
+
+        return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 }

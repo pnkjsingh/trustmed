@@ -12,18 +12,16 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 	
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-//		http.csrf().disable() // Disable CSRF for simplicity, if appropriate for your use case
-//			.authorizeRequests()
-//			.requestMatchers("/user/**").permitAll() // Allow public access to /user/** endpoints
-//			.anyRequest().authenticated(); // Secure other endpoints if needed
-//		return http.build();
-		
+	public SecurityFilterChain securityFilterChain(
+			HttpSecurity http) throws Exception {
+
 		http
-			.csrf(csrf -> csrf.disable()) // Disable CSRF completely
+			.csrf(csrf -> csrf.disable())
 			.authorizeHttpRequests(auth -> auth
-				.anyRequest().permitAll() // Allow public access to all endpoints
+				.requestMatchers("/user", "/user/**").denyAll()
+				.anyRequest().denyAll()
 			);
+
 		return http.build();
 	}
 

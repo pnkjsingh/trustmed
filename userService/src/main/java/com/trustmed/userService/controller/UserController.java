@@ -2,7 +2,6 @@ package com.trustmed.userService.controller;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,63 +20,93 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.trustmed.userService.apiResponse.ApiResponse;
+import com.trustmed.userService.dto.UserResponse;
 import com.trustmed.userService.entity.User;
 import com.trustmed.userService.enums.Active;
 import com.trustmed.userService.exception.BadRequestException;
 import com.trustmed.userService.exception.NotFoundException;
+import com.trustmed.userService.mapper.UserMapper;
 import com.trustmed.userService.service.UserService;
 
 import jakarta.validation.Valid;
+
+import com.trustmed.userService.dto.CreateUserRequest;
+import com.trustmed.userService.dto.UpdateUserRequest;
 
 @CrossOrigin(origins = "http://localhost:5173") //commented Since Apigateway handling it.
 @RestController
 @RequestMapping("/user")
 public class UserController {
-	
-	private UserService userService;
-	
+
+	private final UserService userService;
+	private final UserMapper userMapper;
+
 	@Autowired
-	public UserController(UserService userService) {
+	public UserController(
+			UserService userService,
+			UserMapper userMapper) {
 		this.userService = userService;
+		this.userMapper = userMapper;
 	}
 	
 	private static final Logger logger = LoggerFactory.getLogger(UserController.class);
 
 	@PostMapping("/create")
-	public ResponseEntity<ApiResponse<User>> createUser(@Valid @RequestBody User user) {
-		logger.info("Creating new user- ");
+	public ResponseEntity<ApiResponse<UserResponse>> createUser(
+			@Valid @RequestBody CreateUserRequest request) {
+
+		logger.info("Creating new user");
+
 		try {
-			User created = userService.createUser(user);
-			logger.info("New user created successfully! ");
-			return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(
-					HttpStatus.CREATED.value(), "User created successfully", Instant.now(), created));
+			User created = userService.createUser(request);
+			UserResponse response = userMapper.toResponse(created);
+
+			logger.info("New user created successfully");
+
+			return ResponseEntity.status(HttpStatus.CREATED)
+					.body(new ApiResponse<>(
+							HttpStatus.CREATED.value(),
+							"User created successfully",
+							Instant.now(), response));
+
 		} catch (BadRequestException e) {
-			logger.error("Unable to create new User {}", e.getMessage());
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(
-				HttpStatus.BAD_REQUEST.value(), e.getMessage(), Instant.now(), null));
+
+			logger.error("Unable to create new user");
+
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+					.body(new ApiResponse<>(
+							HttpStatus.BAD_REQUEST.value(),
+							e.getMessage(), Instant.now(), null));
 		}
-    }
+	}
 
 	@GetMapping("/getAll")
-	public ResponseEntity<ApiResponse<List<User>>> getAllUsers() {
-		logger.info("fetching all users");
+	public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers() {
+
+		logger.info("Fetching all users");
+
 		List<User> users = userService.getAllUser();
-		logger.info("User list fetched successfully! ");
-		return ResponseEntity.ok(new ApiResponse<>(200, "User list fetched successfully", Instant.now(), users));
+		List<UserResponse> response = userMapper.toResponseList(users);
+
+		return ResponseEntity.ok(new ApiResponse<>(
+				200, "User list fetched successfully",
+				Instant.now(), response));
 	}
-	
+
 	@GetMapping("/get/{userName}")
-	public ResponseEntity<ApiResponse<User>> getUserByUsername(@PathVariable String userName, 
-			@RequestHeader("X-User-Name") String loggedInUser, @RequestHeader("X-User-Role") String role) {
-		System.out.println("Inside User get");
-		Optional<User> user = userService.getUserByUserName(userName);
-		return user.map(value ->{
-			logger.info("User found with username: {}", userName);
-			return ResponseEntity.ok(new ApiResponse<>(200, "User found", Instant.now(), value));
-			}).orElseThrow(() -> {
-				logger.info("User not found with username: {}: {}", userName);
-				return new NotFoundException("User not found with username: " + userName);
-			});
+	public ResponseEntity<ApiResponse<UserResponse>> getUserByUsername(
+			@PathVariable String userName,
+			@RequestHeader("X-User-Name") String loggedInUser,
+			@RequestHeader("X-User-Role") String role) {
+
+		User user = userService.getUserByUserName(userName)
+				.orElseThrow(() -> new NotFoundException(
+					"User not found with username: " + userName));
+
+		UserResponse response = userMapper.toResponse(user);
+
+		return ResponseEntity.ok(new ApiResponse<>(
+				200, "User found", Instant.now(), response));
 	}
 
 	@DeleteMapping("/delete/{userName}")
@@ -89,7 +118,7 @@ public class UserController {
 			logger.info("User deleted successfully with userName: {}", userName);
 			return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully! ", Instant.now(), null));
 		} catch (Exception e) {
-			ApiResponse<User> response = new ApiResponse<>(
+			ApiResponse<Void> response = new ApiResponse<>(
 					HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected error occurred during delete.", Instant.now(), null);
 			logger.error("Unexpected error occurred during delete.", e.getMessage());
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
@@ -97,22 +126,39 @@ public class UserController {
 	}
 
 	@PutMapping("/update/{userName}")
-	public ResponseEntity<ApiResponse<User>> updateUser(@PathVariable String userName, @Valid @RequestBody User updatedUser) {
+	public ResponseEntity<ApiResponse<UserResponse>> updateUser(
+	        @PathVariable String userName,
+	        @Valid @RequestBody UpdateUserRequest request) {
+
 		try {
-			logger.info("Request received to update user with userName: {}", userName);
-			User result = userService.updateUser(userName, updatedUser);
-			logger.info("User updated successfully with userName: {}", userName);
-			ApiResponse<User> response = new ApiResponse<>(HttpStatus.OK.value(), "User updated successfully", Instant.now(), result);
-			return ResponseEntity.ok(response);
+			logger.info("Request received to update user: {}", userName);
+
+			User result = userService.updateUser(userName, request);
+
+			UserResponse response = userMapper.toResponse(result);
+
+			logger.info("User updated successfully: {}", userName);
+
+			return ResponseEntity.ok(new ApiResponse<>(
+					HttpStatus.OK.value(), "User updated successfully",
+					Instant.now(), response));
+
 		} catch (NotFoundException ex) {
-			ApiResponse<User> response = new ApiResponse<>( HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now(), null);
-			logger.warn("user not found to update. ", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiResponse<>(
+							HttpStatus.NOT_FOUND.value(),
+							ex.getMessage(), Instant.now(), null));
+
 		} catch (Exception ex) {
-			ApiResponse<User> response = new ApiResponse<>(
-			HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected error occurred during update.", Instant.now(), null);
-			logger.error("Unexpected error occurred during update.", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+
+			logger.error("Unexpected error occurred during user update");
+
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse<>(
+							HttpStatus.INTERNAL_SERVER_ERROR.value(),
+							"Unexpected error occurred during update.",
+							Instant.now(), null));
 		}
 	}
 	
@@ -159,21 +205,31 @@ public class UserController {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}
-	
+
 	@GetMapping("/getAll/active")
-	public ResponseEntity<ApiResponse<List<User>>> getActiveUsers() {
-		logger.info("fetching all active users");
+	public ResponseEntity<ApiResponse<List<UserResponse>>> getActiveUsers() {
+
 		List<User> activeUsers = userService.getUsersByStatus(Active.Enable);
-		logger.info("Active user list fetched successfully! ");
-		return ResponseEntity.ok(new ApiResponse<>(200, "Active user list fetched successfully", Instant.now(), activeUsers));
+
+		List<UserResponse> response = userMapper.toResponseList(activeUsers);
+
+		return ResponseEntity.ok(new ApiResponse<>(
+				200, "Active user list fetched successfully",
+				Instant.now(), response));
 	}
 
 	@GetMapping("/getAll/inactive")
-	public ResponseEntity<ApiResponse<List<User>>> getInactiveUsers() {
-		logger.info("fetching all Inactive users");
+	public ResponseEntity<ApiResponse<List<UserResponse>>> getInactiveUsers() {
+
 		List<User> inactiveUsers = userService.getUsersByStatus(Active.Disable);
-		logger.info("Inactive user list fetched successfully! ");
-		return ResponseEntity.ok(new ApiResponse<>(200, "Inactive user list fetched successfully", Instant.now(), inactiveUsers));
+
+		List<UserResponse> response = userMapper.toResponseList(inactiveUsers);
+
+		return ResponseEntity.ok(new ApiResponse<>(
+				200,
+				"Inactive user list fetched successfully",
+				Instant.now(),
+				response));
 	}
 
 	@GetMapping("/getAll/fullNames")
