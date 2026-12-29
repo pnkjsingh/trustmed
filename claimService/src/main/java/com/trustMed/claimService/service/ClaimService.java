@@ -12,8 +12,6 @@ public interface ClaimService {
 	// Existing methods retained for compatibility
 	List<Claim> findAll();
 
-	Claim  save(Claim claim);
-
 	Optional<Claim> findByClaimNumber(String claimNumber);
 
 	void deleteById(String id);

@@ -20,30 +20,20 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 @RestControllerAdvice
 public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHandler{
-	
+
 	// 1. Handle resource not found exceptions
 	@ExceptionHandler(NotFoundException.class)
 	public ResponseEntity<ErrorDetails> handleNotFoundException(
-			NotFoundException exception, 
+			NotFoundException exception,
 			WebRequest request){
 		ErrorDetails errorDetails=new ErrorDetails(
 				HttpStatus.NOT_FOUND.value(),
 				exception.getMessage(),
 				request.getDescription(false)
 				);
-		return new ResponseEntity<>(
-				errorDetails,
-				HttpStatus.NOT_FOUND
-			);
+		return new ResponseEntity<>(errorDetails, HttpStatus.NOT_FOUND);
 	}
 
-//	@ExceptionHandler(NotFoundException.class)
-//	public ResponseEntity<ErrorDetails> handleNotFoundException(NotFoundException exception, WebRequest request) throws Exception{
-//		ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
-//				exception.getMessage(), request.getDescription(false));
-//		return new ResponseEntity<>(errorDetails , HttpStatus.NOT_FOUND);
-//	}
-	
 	// 2. Handle business validation exceptions
 	@ExceptionHandler(BadRequestException.class)
 	public ResponseEntity<ErrorDetails> handleBadRequestException(
@@ -57,13 +47,6 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 
 		return new ResponseEntity<>(errorDetails,HttpStatus.BAD_REQUEST);
 	}
-	
-//	@ExceptionHandler(BadRequestException.class)
-//	public ResponseEntity<ErrorDetails> handleBadRequestException(BadRequestException exception, WebRequest request) throws Exception{
-//		ErrorDetails errorDetails=new ErrorDetails(LocalDateTime.now(),
-//				exception.getMessage(), request.getDescription(false));
-//		return new ResponseEntity<>(errorDetails , HttpStatus.BAD_REQUEST);
-//	}
 
 	// 3. Handle duplicate claim exceptions
 	@ExceptionHandler(DuplicateClaimException.class)
@@ -78,7 +61,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 
 		return new ResponseEntity<>(errorDetails,HttpStatus.CONFLICT);
 	}
-	
+
 	// 4. Handle DTO validation exceptions
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(
@@ -146,7 +129,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 
 		return new ResponseEntity<>(errorDetails, headers, status);
     }
-	
+
 	// 6. Handle unexpected exceptions
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ErrorDetails> handleAllExceptions(
@@ -162,15 +145,6 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 
 		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
 	}
-	
-//	@ExceptionHandler(Exception.class)
-//	public final ResponseEntity<ErrorDetails> handleAllExceptions(Exception ex, WebRequest request) throws Exception {
-//		ErrorDetails errorDetails = new ErrorDetails(LocalDateTime.now(), 
-//				ex.getMessage(), request.getDescription(false));
-//		
-//		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
-//		
-//	}
 
 	@ExceptionHandler(InsuranceConflictException.class)
 	public ResponseEntity<ErrorDetails> handleInsuranceConflictException(
@@ -183,10 +157,7 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 				request.getDescription(false)
 		);
 
-		return new ResponseEntity<>(
-				errorDetails,
-				HttpStatus.CONFLICT
-		);
+		return new ResponseEntity<>(errorDetails,HttpStatus.CONFLICT	);
 	}
 
 	// Handle insurance creation retry exhaustion
@@ -203,9 +174,20 @@ public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExce
 				request.getDescription(false)
 		);
 
-		return new ResponseEntity<>(
-				errorDetails,
-				HttpStatus.SERVICE_UNAVAILABLE
+		return new ResponseEntity<>(errorDetails, HttpStatus.SERVICE_UNAVAILABLE);
+	}
+
+	@ExceptionHandler(ClaimDeletionConflictException.class)
+	public ResponseEntity<ErrorDetails> handleClaimDeletionConflictException(
+			ClaimDeletionConflictException exception,
+			WebRequest request) {
+
+		ErrorDetails errorDetails = new ErrorDetails(
+			HttpStatus.CONFLICT.value(),
+			exception.getMessage(),
+			request.getDescription(false)
 		);
+
+		return new ResponseEntity<>( errorDetails, HttpStatus.CONFLICT);
 	}
 }

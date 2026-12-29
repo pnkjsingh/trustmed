@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
-import java.util.Map;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -50,9 +48,6 @@ class ClaimServiceWorkflowRetryTest {
         Claim expectedClaim = new Claim();
         expectedClaim.setClaimNumber("CLM-IT-001");
 
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
         // First attempt fails, second succeeds
         when(claimCreationService.createClaim(dto))
                 .thenThrow(new ConcurrentInsuranceCreationException(
@@ -73,22 +68,13 @@ class ClaimServiceWorkflowRetryTest {
         verify(claimCreationService, times(2))
                 .createClaim(dto);
 
-        // Verify questionnaires created only once
-        verify(familyDoctorFeignClient, times(1))
-                .createFamilyDoctorQuestionnaire(expectedPayload);
-
-        verify(treatingDoctorFeignClient, times(1))
-                .createTreatingDoctor(expectedPayload);
-
-        verify(insuredQuestionnaireFeignClient, times(1))
-                .createInsuredQuestionnaire(expectedPayload);
-
-        verifyNoMoreInteractions(
-                claimCreationService,
+        verifyNoInteractions(
                 familyDoctorFeignClient,
                 treatingDoctorFeignClient,
                 insuredQuestionnaireFeignClient
         );
+
+        verifyNoMoreInteractions(claimCreationService);
 
         System.out.println(
                 "TC-WF-008: Claim creation succeeded on second attempt!"
@@ -105,9 +91,6 @@ class ClaimServiceWorkflowRetryTest {
 
         Claim expectedClaim = new Claim();
         expectedClaim.setClaimNumber("CLM-IT-001");
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
 
         // First two attempts fail, third succeeds
         when(claimCreationService.createClaim(dto))
@@ -132,22 +115,13 @@ class ClaimServiceWorkflowRetryTest {
         verify(claimCreationService, times(3))
                 .createClaim(dto);
 
-        // Verify questionnaire invocations
-        verify(familyDoctorFeignClient, times(1))
-                .createFamilyDoctorQuestionnaire(expectedPayload);
-
-        verify(treatingDoctorFeignClient, times(1))
-                .createTreatingDoctor(expectedPayload);
-
-        verify(insuredQuestionnaireFeignClient, times(1))
-                .createInsuredQuestionnaire(expectedPayload);
-
-        verifyNoMoreInteractions(
-                claimCreationService,
+        verifyNoInteractions(
                 familyDoctorFeignClient,
                 treatingDoctorFeignClient,
                 insuredQuestionnaireFeignClient
         );
+
+        verifyNoMoreInteractions(claimCreationService);
 
         System.out.println(
                 "TC-WF-009: Claim creation succeeded on third attempt!"

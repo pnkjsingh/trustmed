@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -13,13 +14,20 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "insured_questionnaire")
 @Setter
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-	
+@Table(
+	name = "insured_questionnaire",
+	uniqueConstraints = {
+		@UniqueConstraint(
+			name = "uk_insured_claim_number",
+			columnNames = {"claim_number"}
+		)
+	}
+)
 public class InsuredQuestionnaire {
 
 	@Id
@@ -32,27 +40,27 @@ public class InsuredQuestionnaire {
 
     @Column(name = "hospital_name")
 	private String hospitalName;
-	
+
 	@Column(name = "chief_complained_at_time_of_admission")
 	private String chiefComplained;
 	@Column(name = "exact_duration_of_complaints")
 	private String complaintsDuration;
-	
+
 	@Column(name = "diagnosis_as_per_doctor")
 	private String diagnosisAsPerDoctor;
 	@Column(name = "tests_undergone_before/during_hospitalization")
 	private String testsBeforeOrDuringHospitalization;
-	
+
 	@Column(name = "date_time_of_admission")
 	private String admissionDateTime;
 	@Column(name = "date_time_of_discharge")
 	private String dischargeDateTime;
-	
+
 	@Column(name = "room_rent_per_day")
 	private Float roomRentPerDay;
 	@Column(name = "type_of_room")
 	private String roomType;
-	
+
 	@Column(name = "identity_proof")
 	private String identityProof;
 	@Column(name = "estimated_hospital_bill")
@@ -137,6 +145,6 @@ public class InsuredQuestionnaire {
 
 	@Column(name = "questionnaire_date")
 	private String questionnaireDate;
-	
+
 
 }

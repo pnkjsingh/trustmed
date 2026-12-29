@@ -1,6 +1,7 @@
 package com.trustMed.claimService.bean;
 
 import java.sql.Date;
+import java.time.Instant;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
@@ -43,6 +44,15 @@ public class Claim {
 
 	@Column(name = "assigned_to")
     private String assignedTo;
+
+	@Column(name = "deleted", nullable = false)
+	private boolean deleted = false;
+
+	@Column(name = "deleted_at")
+	private Instant deletedAt;
+
+	@Column(name = "deleted_by", length = 255)
+	private String deletedBy;
 
 //	Many claims can belong to one insurance policy.
 //	Commented on 17/12/26

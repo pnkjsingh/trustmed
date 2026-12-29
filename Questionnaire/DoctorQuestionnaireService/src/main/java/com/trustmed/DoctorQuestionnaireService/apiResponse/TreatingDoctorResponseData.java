@@ -2,13 +2,13 @@ package com.trustmed.DoctorQuestionnaireService.apiResponse;
 
 import java.util.List;
 
-import com.trustmed.DoctorQuestionnaireService.model.TreatingDoctor;
+import com.trustmed.DoctorQuestionnaireService.entity.TreatingDoctor;
 
 public class TreatingDoctorResponseData {
 
 	private List<TreatingDoctor> doctors;
 	private PaginationInfo pagination;
-	
+
 	public List<TreatingDoctor> getDoctors() {
 		return doctors;
 	}

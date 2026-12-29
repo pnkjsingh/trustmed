@@ -2,34 +2,24 @@ package com.trustMed.claimService.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import org.mockito.ArgumentCaptor;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.sql.Date;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.times;
-
-import com.trustMed.claimService.service.impl.ClaimServiceImpl;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.trustMed.claimService.bean.Claim;
@@ -43,20 +33,24 @@ import com.trustMed.claimService.feign.TreatingDoctorFeignClient;
 import com.trustMed.claimService.repository.ClaimRepository;
 import com.trustMed.claimService.repository.InsuranceRepository;
 import com.trustMed.claimService.service.impl.ClaimCreationService;
+import com.trustMed.claimService.service.impl.ClaimServiceImpl;
 
 import jakarta.validation.ConstraintViolationException;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:mysql://127.0.0.1:3307/trustmed_test",
+        "trustmed.outbox.enabled=false"
+})
 @ActiveProfiles("test")
 class ClaimCreationLocalIntegrationTest {
 
-	@Autowired
-	private ClaimServiceImpl claimService;
+    @Autowired
+    private ClaimServiceImpl claimService;
 
-	@Autowired
-	private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
-	@Autowired
+    @Autowired
     private ClaimCreationService claimCreationService;
 
     @Autowired
@@ -79,10 +73,17 @@ class ClaimCreationLocalIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
 
-        // Delete child records before parent records
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT DATABASE()", String.class))
+                .isEqualTo("trustmed_test");
+
+        // Delete outbox events before claim records
+        jdbcTemplate.update("DELETE FROM questionnaire_outbox");
+
         claimRepository.deleteAll();
         insuranceRepository.deleteAll();
     }
+
 
     // TC-M3-001
     @Test
@@ -136,7 +137,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-002
+    // TC-M3-002
     @Test
     void shouldCreateClaimWithExistingInsurance() {
 
@@ -220,7 +221,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-003
+    // TC-M3-003
     @Test
     void shouldRejectDuplicateClaimNumber() {
 
@@ -288,7 +289,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-004
+    // TC-M3-004
     @Test
     void shouldCreateSeparateInsuranceForDifferentCompanies() {
 
@@ -370,7 +371,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-005
+    // TC-M3-005
     @Test
     void shouldRollbackInsuranceWhenClaimCreationFails() {
 
@@ -429,12 +430,16 @@ class ClaimCreationLocalIntegrationTest {
         assertThat(claimRepository.findById("CLM-IT-001"))
                 .isEmpty();
 
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM questionnaire_outbox",
+                Long.class)).isZero();
+
         System.out.println(
                 "TC-M3-005: Transaction rollback successful!"
         );
     }
 
- // TC-M3-006
+    // TC-M3-006
     @Test
     void shouldTrimClaimNumberAndPreventDuplicateClaims() {
 
@@ -521,7 +526,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-007
+    // TC-M3-007
     @Test
     void shouldPreventConcurrentDuplicateClaimCreation()
             throws Exception {
@@ -556,10 +561,10 @@ class ClaimCreationLocalIntegrationTest {
 
             Future<String> firstResult =
                     (Future<String>) executorService.submit(() ->
-			        executeConcurrentClaimCreation(
-			                firstDTO,
-			                readyLatch,
-			                startLatch));
+                                executeConcurrentClaimCreation(
+                                        firstDTO,
+                                        readyLatch,
+                                        startLatch));
 
             Future<String> secondResult =
                     executorService.submit(() ->
@@ -604,6 +609,13 @@ class ClaimCreationLocalIntegrationTest {
             assertThat(persistedClaim.getClaimAmount())
                     .isIn(60000.0, 90000.0);
 
+            verifyQuestionnaireCreation("CLM-IT-001");
+            verifyQuestionnaireCreation("CLM-IT-002");
+
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM questionnaire_outbox",
+                    Long.class)).isEqualTo(6L);
+
             System.out.println("Concurrent results: " + results);
 
             System.out.println(
@@ -623,7 +635,7 @@ class ClaimCreationLocalIntegrationTest {
         }
     }
 
- // TC-M3-008
+    // TC-M3-008
     @Test
     void shouldHandleConcurrentInsuranceCreation()
             throws Exception {
@@ -737,6 +749,10 @@ class ClaimCreationLocalIntegrationTest {
             verifyQuestionnaireCreation("CLM-IT-001");
             verifyQuestionnaireCreation("CLM-IT-002");
 
+            assertThat(jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM questionnaire_outbox",
+                    Long.class)).isEqualTo(6L);
+
             System.out.println(
                     "First claim: " + firstClaim.getClaimNumber());
 
@@ -760,7 +776,7 @@ class ClaimCreationLocalIntegrationTest {
         }
     }
 
- // TC-M3-009
+    // TC-M3-009
     @Test
     void shouldRejectClaimWhenInsuredNameDoesNotMatch() {
 
@@ -836,7 +852,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-010
+    // TC-M3-010
     @Test
     void shouldRejectClaimWhenPremiumAmountDoesNotMatch() {
 
@@ -904,7 +920,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-011
+    // TC-M3-011
     @Test
     void shouldRejectClaimWhenPolicyDateDoesNotMatch() {
 
@@ -973,7 +989,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-012
+    // TC-M3-012
     @Test
     void shouldRejectClaimWhenInsuranceTypeDoesNotMatch() {
 
@@ -1041,7 +1057,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-013
+    // TC-M3-013
     @Test
     void shouldAcceptInsuranceTypeWithDifferentCase() {
 
@@ -1108,7 +1124,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-014
+    // TC-M3-014
     @Test
     void shouldAcceptExistingInsuranceWithNullInsuranceType() {
 
@@ -1197,7 +1213,7 @@ class ClaimCreationLocalIntegrationTest {
         );
     }
 
- // TC-M3-015
+    // TC-M3-015
     @Test
     void shouldTrimPolicyNumberAndInsuranceCompany() {
 
@@ -1302,17 +1318,57 @@ class ClaimCreationLocalIntegrationTest {
 
     private void verifyQuestionnaireCreation(String claimNumber) {
 
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", claimNumber);
+        List<String> questionnaireTypes =
+                jdbcTemplate.queryForList(
+                        """
+                        SELECT questionnaire_type
+                        FROM questionnaire_outbox
+                        WHERE claim_number = ?
+                        """,
+                        String.class,
+                        claimNumber
+                );
 
-        verify(familyDoctorFeignClient, times(1))
-                .createFamilyDoctorQuestionnaire(expectedPayload);
+        assertThat(questionnaireTypes)
+                .containsExactlyInAnyOrder(
+                        "INSURED",
+                        "FAMILY_DOCTOR",
+                        "TREATING_DOCTOR"
+                );
 
-        verify(treatingDoctorFeignClient, times(1))
-                .createTreatingDoctor(expectedPayload);
+        List<String> statuses =
+                jdbcTemplate.queryForList(
+                        """
+                        SELECT status
+                        FROM questionnaire_outbox
+                        WHERE claim_number = ?
+                        """,
+                        String.class,
+                        claimNumber
+                );
 
-        verify(insuredQuestionnaireFeignClient, times(1))
-                .createInsuredQuestionnaire(expectedPayload);
+        assertThat(statuses)
+                .containsExactly("PENDING", "PENDING", "PENDING");
+
+        List<Integer> retryCounts =
+                jdbcTemplate.queryForList(
+                        """
+                        SELECT retry_count
+                        FROM questionnaire_outbox
+                        WHERE claim_number = ?
+                        """,
+                        Integer.class,
+                        claimNumber
+                );
+
+        assertThat(retryCounts)
+                .containsExactly(0, 0, 0);
+
+        verifyNoInteractions(
+                familyDoctorFeignClient,
+                treatingDoctorFeignClient,
+                insuredQuestionnaireFeignClient
+        );
     }
 
     private String executeConcurrentClaimCreation(
@@ -1342,457 +1398,12 @@ class ClaimCreationLocalIntegrationTest {
         }
     }
 
- // TC-WF-001
+    // TC-WF-001
     @Test
-    void shouldInvokeAllQuestionnaireServicesAfterClaimCreation() {
+    void shouldCreateThreeOutboxEventsAfterClaimCreation() {
 
         // Arrange
         InsuranceClaimDTO dto = createValidDTO();
-
-        // Act - Call outer workflow service
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Verify successful claim creation
-        assertThat(savedClaim).isNotNull();
-
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        // Verify database persistence
-        assertThat(claimRepository.findById("CLM-IT-001"))
-                .isPresent();
-
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify all three Feign client invocations
-        verifyQuestionnaireCreation("CLM-IT-001");
-
-        // Verify no unexpected Feign invocations
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        System.out.println(
-                "TC-WF-001: All questionnaire services invoked successfully!"
-        );
-    }
-
- // TC-WF-002
-    @Test
-    @SuppressWarnings("unchecked")
-    void shouldSendCorrectPayloadToAllQuestionnaireServices() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        // Act
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Create argument captors
-        ArgumentCaptor<Map<String, String>> familyCaptor =
-                ArgumentCaptor.forClass(Map.class);
-
-        ArgumentCaptor<Map<String, String>> treatingCaptor =
-                ArgumentCaptor.forClass(Map.class);
-
-        ArgumentCaptor<Map<String, String>> insuredCaptor =
-                ArgumentCaptor.forClass(Map.class);
-
-        // Capture Family Doctor payload
-        verify(familyDoctorFeignClient, times(1))
-                .createFamilyDoctorQuestionnaire(
-                        familyCaptor.capture());
-
-        // Capture Treating Doctor payload
-        verify(treatingDoctorFeignClient, times(1))
-                .createTreatingDoctor(
-                        treatingCaptor.capture());
-
-        // Capture Insured Questionnaire payload
-        verify(insuredQuestionnaireFeignClient, times(1))
-                .createInsuredQuestionnaire(
-                        insuredCaptor.capture());
-
-        // Prepare expected payload
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Verify all captured payloads
-        assertThat(familyCaptor.getValue())
-                .isEqualTo(expectedPayload);
-
-        assertThat(treatingCaptor.getValue())
-                .isEqualTo(expectedPayload);
-
-        assertThat(insuredCaptor.getValue())
-                .isEqualTo(expectedPayload);
-
-        // Verify claim persistence
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        assertThat(claimRepository.findById("CLM-IT-001"))
-                .isPresent();
-
-        // Print captured payloads
-        System.out.println(
-                "Family Doctor payload: " + familyCaptor.getValue());
-
-        System.out.println(
-                "Treating Doctor payload: " + treatingCaptor.getValue());
-
-        System.out.println(
-                "Insured payload: " + insuredCaptor.getValue());
-
-        System.out.println(
-                "TC-WF-002: All questionnaire payloads verified successfully!"
-        );
-    }
-
- // TC-WF-003
-    @Test
-    void shouldContinueWorkflowWhenFamilyDoctorServiceFails() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Simulate Family Doctor service failure
-        when(familyDoctorFeignClient
-                .createFamilyDoctorQuestionnaire(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Family Doctor service unavailable"));
-
-        // Act
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Verify claim creation succeeds
-        assertThat(savedClaim).isNotNull();
-
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        // Verify database persistence
-        Claim persistedClaim = claimRepository
-                .findByClaimNumberWithInsurance("CLM-IT-001")
-                .orElseThrow();
-
-        assertThat(persistedClaim.getClaimAmount())
-                .isEqualTo(50000.0);
-
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify failed service was invoked
-        verify(familyDoctorFeignClient, times(1))
-                .createFamilyDoctorQuestionnaire(expectedPayload);
-
-        // Verify remaining services were invoked
-        verify(treatingDoctorFeignClient, times(1))
-                .createTreatingDoctor(expectedPayload);
-
-        verify(insuredQuestionnaireFeignClient, times(1))
-                .createInsuredQuestionnaire(expectedPayload);
-
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        System.out.println(
-                "TC-WF-003: Workflow continued despite Family Doctor service failure!"
-        );
-    }
-
- // TC-WF-004
-    @Test
-    void shouldContinueWorkflowWhenTreatingDoctorServiceFails() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Simulate Treating Doctor service failure
-        when(treatingDoctorFeignClient
-                .createTreatingDoctor(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Treating Doctor service unavailable"));
-
-        // Act
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Verify claim creation succeeds
-        assertThat(savedClaim).isNotNull();
-
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        // Verify database persistence
-        Claim persistedClaim = claimRepository
-                .findByClaimNumberWithInsurance("CLM-IT-001")
-                .orElseThrow();
-
-        assertThat(persistedClaim.getClaimAmount())
-                .isEqualTo(50000.0);
-
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify all three Feign client invocations
-        verifyQuestionnaireCreation("CLM-IT-001");
-
-        // Verify no unexpected invocations
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        System.out.println(
-                "TC-WF-004: Workflow continued despite Treating Doctor service failure!"
-        );
-    }
-
- // TC-WF-005
-    @Test
-    void shouldContinueWorkflowWhenInsuredServiceFails() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Simulate Insured Questionnaire service failure
-        when(insuredQuestionnaireFeignClient
-                .createInsuredQuestionnaire(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Insured Questionnaire service unavailable"));
-
-        // Act
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Verify claim creation succeeds
-        assertThat(savedClaim).isNotNull();
-
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        // Verify database persistence
-        Claim persistedClaim = claimRepository
-                .findByClaimNumberWithInsurance("CLM-IT-001")
-                .orElseThrow();
-
-        assertThat(persistedClaim.getClaimAmount())
-                .isEqualTo(50000.0);
-
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify all three Feign client invocations
-        verifyQuestionnaireCreation("CLM-IT-001");
-
-        // Verify no unexpected invocations
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        System.out.println(
-                "TC-WF-005: Workflow completed despite Insured Questionnaire service failure!"
-        );
-    }
-
- // TC-WF-006
-    @Test
-    void shouldPersistClaimWhenAllQuestionnaireServicesFail() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Simulate Family Doctor service failure
-        when(familyDoctorFeignClient
-                .createFamilyDoctorQuestionnaire(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Family Doctor service unavailable"));
-
-        // Simulate Treating Doctor service failure
-        when(treatingDoctorFeignClient
-                .createTreatingDoctor(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Treating Doctor service unavailable"));
-
-        // Simulate Insured Questionnaire service failure
-        when(insuredQuestionnaireFeignClient
-                .createInsuredQuestionnaire(expectedPayload))
-                .thenThrow(new RuntimeException(
-                        "Insured Questionnaire service unavailable"));
-
-        // Act
-        Claim savedClaim = claimService.createClaim(dto);
-
-        // Verify claim creation succeeds
-        assertThat(savedClaim).isNotNull();
-
-        assertThat(savedClaim.getClaimNumber())
-                .isEqualTo("CLM-IT-001");
-
-        // Verify database persistence
-        Claim persistedClaim = claimRepository
-                .findByClaimNumberWithInsurance("CLM-IT-001")
-                .orElseThrow();
-
-        assertThat(persistedClaim.getClaimAmount())
-                .isEqualTo(50000.0);
-
-        assertThat(persistedClaim.getInsurance().getInsuranceId())
-                .isEqualTo(savedClaim.getInsurance().getInsuranceId());
-
-        // Verify database consistency
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify all three services were attempted
-        verifyQuestionnaireCreation("CLM-IT-001");
-
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        System.out.println(
-                "TC-WF-006: Claim persisted despite all questionnaire service failures!"
-        );
-    }
-
- // TC-WF-007
-    @Test
-    void shouldNotInvokeQuestionnaireServicesForDuplicateClaim() {
-
-        // Arrange - Create original claim directly
-        InsuranceClaimDTO firstDTO = createValidDTO();
-
-        claimCreationService.createClaim(firstDTO);
-
-        // Verify no questionnaire services were invoked
-        verifyNoInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        // Prepare duplicate claim
-        InsuranceClaimDTO duplicateDTO = createValidDTO();
-
-        duplicateDTO.setPolicyNumber("PN-IT-002");
-        duplicateDTO.setClaimAmount(90000.0);
-
-        // Act and Assert - Call outer workflow service
-        assertThatThrownBy(() ->
-                claimService.createClaim(duplicateDTO))
-                .isInstanceOf(DuplicateClaimException.class)
-                .hasMessageContaining(
-                        "Claim already exists with claim number: CLM-IT-001"
-                );
-
-        // Verify no questionnaire services were invoked
-        verifyNoInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
-        );
-
-        // Verify database consistency
-        assertThat(claimRepository.count())
-                .isEqualTo(1L);
-
-        assertThat(insuranceRepository.count())
-                .isEqualTo(1L);
-
-        // Verify no additional insurance was created
-        assertThat(insuranceRepository
-                .findByPolicyNumberAndInsuranceCompany(
-                        "PN-IT-002", "XYZ Insurance"))
-                .isEmpty();
-
-        // Verify original claim remains unchanged
-        Claim persistedClaim = claimRepository
-                .findByClaimNumberWithInsurance("CLM-IT-001")
-                .orElseThrow();
-
-        assertThat(persistedClaim.getClaimAmount())
-                .isEqualTo(50000.0);
-
-        System.out.println(
-                "TC-WF-007: Duplicate claim rejected without Feign invocations!"
-        );
-    }
-
- // TC-WF-011
-    @Test
-    void shouldCommitClaimBeforeInvokingQuestionnaireServices() {
-
-        // Arrange
-        InsuranceClaimDTO dto = createValidDTO();
-
-        Map<String, String> expectedPayload =
-                Map.of("claimNumber", "CLM-IT-001");
-
-        // Verify database state when first Feign client is invoked
-        when(familyDoctorFeignClient
-                .createFamilyDoctorQuestionnaire(expectedPayload))
-                .thenAnswer(invocation -> {
-
-                    // Verify no active transaction
-                    assertThat(TransactionSynchronizationManager
-                            .isActualTransactionActive())
-                            .isFalse();
-
-                    // Verify committed claim and insurance records
-                    Long committedRecords = jdbcTemplate.queryForObject(
-                            """
-                            SELECT COUNT(*)
-                            FROM claim c
-                            INNER JOIN insurance i
-                                ON c.insurance_id = i.insurance_id
-                            WHERE c.claim_number = ?
-                            """,
-                            Long.class,
-                            "CLM-IT-001"
-                    );
-
-                    assertThat(committedRecords).isEqualTo(1L);
-
-                    return null;
-                });
 
         // Act
         Claim savedClaim = claimService.createClaim(dto);
@@ -1806,17 +1417,123 @@ class ClaimCreationLocalIntegrationTest {
         assertThat(claimRepository.count()).isEqualTo(1L);
         assertThat(insuranceRepository.count()).isEqualTo(1L);
 
-        // Verify all questionnaire service invocations
         verifyQuestionnaireCreation("CLM-IT-001");
 
-        verifyNoMoreInteractions(
-                familyDoctorFeignClient,
-                treatingDoctorFeignClient,
-                insuredQuestionnaireFeignClient
+        System.out.println(
+                "TC-WF-001: Three pending outbox events created successfully!"
+        );
+    }
+
+
+    // TC-WF-002
+    @Test
+    void shouldStoreNormalizedClaimNumberInOutboxEvents() {
+
+        // Arrange
+        InsuranceClaimDTO dto = createValidDTO();
+        dto.setClaimNumber("  CLM-IT-001  ");
+
+        // Act
+        Claim savedClaim = claimService.createClaim(dto);
+
+        // Assert
+        assertThat(savedClaim.getClaimNumber())
+                .isEqualTo("CLM-IT-001");
+
+        verifyQuestionnaireCreation("CLM-IT-001");
+
+        Long totalEvents = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM questionnaire_outbox",
+                Long.class
         );
 
+        assertThat(totalEvents).isEqualTo(3L);
+
         System.out.println(
-                "TC-WF-011: Database commit verified before Feign invocation!"
+                "TC-WF-002: Normalized claim number verified!"
+        );
+    }
+
+    // TC-WF-007
+    @Test
+    void shouldNotCreateAdditionalOutboxEventsForDuplicateClaim() {
+
+        // Arrange
+        InsuranceClaimDTO firstDTO = createValidDTO();
+
+        claimService.createClaim(firstDTO);
+
+        verifyQuestionnaireCreation("CLM-IT-001");
+
+        InsuranceClaimDTO duplicateDTO = createValidDTO();
+
+        duplicateDTO.setPolicyNumber("PN-IT-002");
+        duplicateDTO.setClaimAmount(90000.0);
+
+        // Act and Assert
+        assertThatThrownBy(() ->
+                claimService.createClaim(duplicateDTO))
+                .isInstanceOf(DuplicateClaimException.class);
+
+        // Verify database consistency
+        assertThat(claimRepository.count()).isEqualTo(1L);
+
+        assertThat(insuranceRepository.count()).isEqualTo(1L);
+
+        verifyQuestionnaireCreation("CLM-IT-001");
+
+        Long totalEvents = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM questionnaire_outbox",
+                Long.class
+        );
+
+        assertThat(totalEvents).isEqualTo(3L);
+
+        Claim persistedClaim = claimRepository
+                .findByClaimNumberWithInsurance("CLM-IT-001")
+                .orElseThrow();
+
+        assertThat(persistedClaim.getClaimAmount())
+                .isEqualTo(50000.0);
+
+        System.out.println(
+                "TC-WF-007: Duplicate claim rejected without additional events!"
+        );
+    }
+
+    // TC-WF-011
+    @Test
+    void shouldCommitClaimAndOutboxEventsBeforeReturning() {
+
+        // Arrange
+        InsuranceClaimDTO dto = createValidDTO();
+
+        // Act
+        Claim savedClaim = claimService.createClaim(dto);
+
+        // Assert
+        assertThat(savedClaim).isNotNull();
+
+        assertThat(TransactionSynchronizationManager
+                .isActualTransactionActive())
+                .isFalse();
+
+        Long committedClaims = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM claim
+                WHERE claim_number = ?
+                """,
+                Long.class,
+                "CLM-IT-001"
+        );
+
+        assertThat(committedClaims).isEqualTo(1L);
+
+        verifyQuestionnaireCreation("CLM-IT-001");
+
+        System.out.println(
+                "TC-WF-011: Claim and outbox commit verified successfully!"
         );
     }
 }

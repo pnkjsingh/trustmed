@@ -115,16 +115,25 @@ public class ClaimController {
 	// 4. Delete claim by claim number
 	// ==========================================
 
+//	@DeleteMapping("/delete/{claimNumber}")
+//	public ResponseEntity<String> deleteByClaimNumber(
+//			@PathVariable String claimNumber) {
+//
+//		claimService.deleteById(claimNumber);
+//
+//		return ResponseEntity.ok(
+//				"Claim Details with claim number \""
+//				+ claimNumber
+//				+ "\" deleted successfully."
+//		);
+//	}
+
 	@DeleteMapping("/delete/{claimNumber}")
 	public ResponseEntity<String> deleteByClaimNumber(
-			@PathVariable String claimNumber) {
+	        @PathVariable String claimNumber) {
 
-		claimService.deleteById(claimNumber);
-
-		return ResponseEntity.ok(
-				"Claim Details with claim number \""
-				+ claimNumber
-				+ "\" deleted successfully."
-		);
+	    return ResponseEntity
+	            .status(HttpStatus.SERVICE_UNAVAILABLE)
+	            .body("Claim deletion is temporarily disabled.");
 	}
 }
