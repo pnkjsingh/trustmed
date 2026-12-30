@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
+import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -13,7 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -24,6 +25,7 @@ import com.trustmed.userService.enums.Active;
 import com.trustmed.userService.enums.Role;
 import com.trustmed.userService.exception.BadRequestException;
 import com.trustmed.userService.exception.NotFoundException;
+import com.trustmed.userService.repository.UserInsertRepository;
 import com.trustmed.userService.repository.UserRepository;
 import com.trustmed.userService.service.impl.UserServiceImpl;
 
@@ -32,6 +34,9 @@ class UserServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private UserInsertRepository userInsertRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -58,52 +63,55 @@ class UserServiceImplTest {
         CreateUserRequest request = createValidRequest();
 
         when(userRepository.existsById(USERNAME))
-                .thenReturn(false);
+            .thenReturn(false);
 
         when(userRepository.findByEmail(EMAIL))
-                .thenReturn(Optional.empty());
+            .thenReturn(Optional.empty());
 
         when(passwordEncoder.encode(RAW_PASSWORD))
-                .thenReturn(ENCODED_PASSWORD);
+            .thenReturn(ENCODED_PASSWORD);
 
-        when(userRepository.save(any(User.class)))
-                .thenAnswer(invocation ->
-                        invocation.getArgument(0));
+        when(userInsertRepository.insert(any(User.class)))
+            .thenAnswer(invocation ->
+                invocation.getArgument(0));
 
         // Act
         User savedUser = userService.createUser(request);
 
         // Assert
         assertThat(savedUser.getUserName())
-                .isEqualTo(USERNAME);
+            .isEqualTo(USERNAME);
 
         assertThat(savedUser.getEmail())
-                .isEqualTo(EMAIL);
+            .isEqualTo(EMAIL);
 
         assertThat(savedUser.getPassword())
-                .isEqualTo(ENCODED_PASSWORD)
-                .isNotEqualTo(RAW_PASSWORD);
+            .isEqualTo(ENCODED_PASSWORD)
+            .isNotEqualTo(RAW_PASSWORD);
 
         assertThat(savedUser.getRole())
-                .isEqualTo(Role.Investigator);
+            .isEqualTo(Role.Investigator);
 
         assertThat(savedUser.getActive())
-                .isEqualTo(Active.Enable);
+            .isEqualTo(Active.Enable);
 
         assertThat(savedUser.getCreatedAt())
-                .isNotNull();
+            .isNotNull();
 
         assertThat(savedUser.getUpdatedAt())
-                .isEqualTo(savedUser.getCreatedAt());
+            .isEqualTo(savedUser.getCreatedAt());
 
         assertThat(savedUser.getLastLogin())
-                .isNull();
+            .isNull();
 
         verify(passwordEncoder, times(1))
-                .encode(RAW_PASSWORD);
+            .encode(RAW_PASSWORD);
 
-        verify(userRepository, times(1))
-                .save(savedUser);
+        verify(userInsertRepository, times(1))
+            .insert(savedUser);
+
+        verify(userRepository, never())
+            .save(any(User.class));
     }
 
     // TC-US-002
@@ -127,6 +135,8 @@ class UserServiceImplTest {
                 .save(any(User.class));
 
         verifyNoInteractions(passwordEncoder);
+
+        verifyNoInteractions(userInsertRepository);
     }
 
     // TC-US-003
@@ -152,6 +162,8 @@ class UserServiceImplTest {
                 .save(any(User.class));
 
         verifyNoInteractions(passwordEncoder);
+
+        verifyNoInteractions(userInsertRepository);
     }
 
     // TC-US-004
@@ -167,9 +179,9 @@ class UserServiceImplTest {
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Username is required");
 
-        verifyNoInteractions(
-                userRepository,
-                passwordEncoder);
+        verifyNoInteractions(userRepository, passwordEncoder);
+
+        verifyNoInteractions(userInsertRepository);
     }
 
     // TC-US-005
@@ -297,44 +309,46 @@ class UserServiceImplTest {
     @Test
     void shouldStoreValidBCryptPasswordHash() {
 
-        // Real BCrypt encoder with reduced cost for testing
-        PasswordEncoder realEncoder =
-                new BCryptPasswordEncoder(4);
+        PasswordEncoder realEncoder = new BCryptPasswordEncoder(4);
 
         UserServiceImpl realService =
                 new UserServiceImpl(
                         userRepository,
-                        realEncoder);
+                        realEncoder,
+                        userInsertRepository);
 
         CreateUserRequest request = createValidRequest();
 
         when(userRepository.existsById(USERNAME))
-                .thenReturn(false);
+            .thenReturn(false);
 
         when(userRepository.findByEmail(EMAIL))
-                .thenReturn(Optional.empty());
+            .thenReturn(Optional.empty());
 
-        when(userRepository.save(any(User.class)))
-                .thenAnswer(invocation ->
-                        invocation.getArgument(0));
+        when(userInsertRepository.insert(any(User.class)))
+            .thenAnswer(invocation ->
+                invocation.getArgument(0));
 
         User savedUser = realService.createUser(request);
 
         assertThat(savedUser.getPassword())
-                .isNotEqualTo(RAW_PASSWORD);
+            .isNotEqualTo(RAW_PASSWORD);
 
         assertThat(realEncoder.matches(
-                RAW_PASSWORD,
-                savedUser.getPassword()))
-                .isTrue();
+            RAW_PASSWORD,
+            savedUser.getPassword()))
+            .isTrue();
 
         assertThat(realEncoder.matches(
-                "WrongPassword123",
-                savedUser.getPassword()))
-                .isFalse();
+            "WrongPassword123",
+            savedUser.getPassword()))
+            .isFalse();
 
-        verify(userRepository, times(1))
-                .save(savedUser);
+        verify(userInsertRepository, times(1))
+            .insert(savedUser);
+
+        verify(userRepository, never())
+            .save(any(User.class));
     }
 
     private CreateUserRequest createValidRequest() {
@@ -372,5 +386,116 @@ class UserServiceImplTest {
                 Instant.parse("2026-12-29T10:00:00Z"));
 
         return user;
+    }
+
+    //Reject duplicate key during insertion
+    @Test
+    void shouldRejectDuplicateKeyDuringInsertion() {
+
+        CreateUserRequest request = createValidRequest();
+
+        when(userRepository.existsById(USERNAME))
+                .thenReturn(false);
+
+        when(userRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.empty());
+
+        when(passwordEncoder.encode(RAW_PASSWORD))
+                .thenReturn(ENCODED_PASSWORD);
+
+        SQLException sqlException = new SQLException(
+                "Simulated duplicate key",
+                "23000",
+                1062);
+
+        when(userInsertRepository.insert(any(User.class)))
+                .thenThrow(new DataIntegrityViolationException(
+                        "Duplicate key",
+                        sqlException));
+
+        assertThatThrownBy(() ->
+                userService.createUser(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Username or email already exists");
+
+        verify(userInsertRepository, times(1))
+                .insert(any(User.class));
+
+        verify(userRepository, never())
+                .save(any(User.class));
+    }
+
+    // Preserve unrelated database exceptions
+    @Test
+    void shouldNotMisclassifyOtherDatabaseExceptions() {
+
+        CreateUserRequest request = createValidRequest();
+
+        when(userRepository.existsById(USERNAME))
+                .thenReturn(false);
+
+        when(userRepository.findByEmail(EMAIL))
+                .thenReturn(Optional.empty());
+
+        when(passwordEncoder.encode(RAW_PASSWORD))
+                .thenReturn(ENCODED_PASSWORD);
+
+        SQLException sqlException = new SQLException(
+                "Simulated NOT NULL violation",
+                "23000",
+                1048);
+
+        DataIntegrityViolationException expectedException =
+                new DataIntegrityViolationException(
+                        "Constraint violation",
+                        sqlException);
+
+        when(userInsertRepository.insert(any(User.class)))
+                .thenThrow(expectedException);
+
+        assertThatThrownBy(() ->
+                userService.createUser(request))
+                .isSameAs(expectedException);
+
+        verify(userRepository, never())
+                .save(any(User.class));
+    }
+
+    // TC-UC-003 â€” Reject null email
+    @Test
+    void shouldRejectNullEmail() {
+
+        CreateUserRequest request = createValidRequest();
+
+        request.setEmail(null);
+
+        assertThatThrownBy(() ->
+                userService.createUser(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Email is required");
+
+        verifyNoInteractions(
+                userRepository,
+                passwordEncoder,
+                userInsertRepository);
+    }
+
+    // TC-UC-004 â€” Reject blank email
+    @Test
+    void shouldRejectBlankEmail() {
+
+        CreateUserRequest request = createValidRequest();
+
+        request.setEmail("   ");
+
+        assertThatThrownBy(() ->
+                userService.createUser(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Email is required");
+
+        verifyNoInteractions(
+                userRepository,
+                passwordEncoder,
+                userInsertRepository);
     }
 }
