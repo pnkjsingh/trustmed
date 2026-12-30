@@ -16,11 +16,7 @@ public interface UserService {
 
 	Optional<User> getUserByUserName(String userName);
 
-	void deleteUser(String userName);
-
 	User updateUser(String userName, UpdateUserRequest  request);
-
-	void updateUserStatus(String username, Active status);
 
 	List<User> getUsersByStatus(Active status);
 	

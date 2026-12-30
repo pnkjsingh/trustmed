@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.trustmed.userService.controller.UserController;
 import com.trustmed.userService.mapper.UserMapper;
 import com.trustmed.userService.service.UserService;
+import com.trustmed.userService.service.impl.UserAccountLifecycleService;
 
 @WebMvcTest(
     controllers = UserController.class,
@@ -51,6 +52,9 @@ class UserSecurityConfigTest {
 
 	@MockBean
 	private UserService userService;
+
+	@MockBean
+	private UserAccountLifecycleService lifecycleService;
 
 	static Stream<Arguments> protectedEndpoints() {
 

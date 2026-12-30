@@ -117,44 +117,28 @@ public class UserServiceImpl implements UserService{
 //		return Optional.ofNullable(userRepository.findById(userName).orElseThrow(()->new NotFoundException("User Not Found with given userName:"+ userName)));
 	}
 
-	public void deleteUser(String userName) {
-//		Optional<User> result=userRepository.findById(userName);
-		if(!userRepository.existsById(userName)) {
-			throw new NotFoundException("Did not found given userName: "+userName);
-		}
-		userRepository.deleteById(userName);
-	}
-
 	@Override
 	@Transactional
 	public User updateUser(
 			String userName,
 			UpdateUserRequest request) {
 
-		User existingUser = userRepository.findById(userName)
+		User existingUser = userRepository.findByUserNameForUpdate(userName)
 			.orElseThrow(() -> new NotFoundException(
 				"User not found with username: " + userName));
 
 		if (request.getFullName() != null) {
-			existingUser.setFullName(
-				request.getFullName());
+
+			existingUser.setFullName(request.getFullName());
 		}
 
 		if (request.getPhoneNumber() != null) {
-			existingUser.setPhoneNumber(
-				request.getPhoneNumber());
+
+			existingUser.setPhoneNumber(request.getPhoneNumber());
 		}
 
 		existingUser.setUpdatedAt(Instant.now());
 		return userRepository.save(existingUser);
-	}
-
-	@Transactional
-	public void updateUserStatus(String username, Active status) {
-		User user = userRepository.findById(username)
-			.orElseThrow(() -> new NotFoundException("User not found with username: " + username));
-		user.setActive(status);
-		userRepository.save(user);
 	}
 
 	public List<User> getUsersByStatus(Active status) {

@@ -18,6 +18,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.Authentication;
+
+import com.trustmed.userService.service.impl.UserAccountLifecycleService;
 
 import com.trustmed.userService.apiResponse.ApiResponse;
 import com.trustmed.userService.dto.UserResponse;
@@ -40,13 +45,16 @@ public class UserController {
 
 	private final UserService userService;
 	private final UserMapper userMapper;
+	private final UserAccountLifecycleService lifecycleService;
 
 	@Autowired
 	public UserController(
 			UserService userService,
-			UserMapper userMapper) {
+			UserMapper userMapper,
+			UserAccountLifecycleService lifecycleService) {
 		this.userService = userService;
 		this.userMapper = userMapper;
+		this.lifecycleService = lifecycleService;
 	}
 	
 	private static final Logger logger = LoggerFactory.getLogger(UserController.class);
@@ -110,25 +118,28 @@ public class UserController {
 	}
 
 	@DeleteMapping("/delete/{userName}")
-	public ResponseEntity<ApiResponse<?>> deleteUser(@PathVariable String userName) {
-		
-		try {
-			logger.info("Request received to delete user with userName: {}", userName);
-			userService.deleteUser(userName);
-			logger.info("User deleted successfully with userName: {}", userName);
-			return ResponseEntity.ok(new ApiResponse<>(200, "User deleted successfully! ", Instant.now(), null));
-		} catch (Exception e) {
-			ApiResponse<Void> response = new ApiResponse<>(
-					HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected error occurred during delete.", Instant.now(), null);
-			logger.error("Unexpected error occurred during delete.", e.getMessage());
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-		}
+	public ResponseEntity<ApiResponse<Void>> deleteUser(
+			@PathVariable String userName,
+			Authentication authentication) {
+
+		String actorUserName =
+				getAuthenticatedUsername(authentication);
+
+		lifecycleService.changeAccountStatus(
+				userName, Active.Disable, actorUserName, null
+		);
+
+		return ResponseEntity.ok(
+				new ApiResponse<>(
+						200, "User disabled successfully.",	Instant.now(), 	null
+				)
+		);
 	}
 
 	@PutMapping("/update/{userName}")
 	public ResponseEntity<ApiResponse<UserResponse>> updateUser(
-	        @PathVariable String userName,
-	        @Valid @RequestBody UpdateUserRequest request) {
+			@PathVariable String userName,
+			@Valid @RequestBody UpdateUserRequest request) {
 
 		try {
 			logger.info("Request received to update user: {}", userName);
@@ -163,47 +174,41 @@ public class UserController {
 	}
 	
 	@PutMapping("/{username}/enable")
-	public ResponseEntity<ApiResponse<String>> enableUser(@PathVariable String username) {
-		try {
-			userService.updateUserStatus(username, Active.Enable);
-			ApiResponse<String> response = new ApiResponse<>();
-			response.setStatusCode(200);
-			response.setMessage("User enabled successfully.");
-			response.setTimestamp(Instant.now());
-			response.setData(username);
-			return ResponseEntity.ok(response);
-		} catch (NotFoundException ex) {
-			ApiResponse<String> response = new ApiResponse<>( HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now(), null);
-			logger.warn("user not found to update. ", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-		} catch (Exception ex) {
-			ApiResponse<String> response = new ApiResponse<>(
-			HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected error occurred during update.", Instant.now(), null);
-			logger.error("Unexpected error occurred during update.", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-		}
+	public ResponseEntity<ApiResponse<String>> enableUser(
+			@PathVariable String username,
+			Authentication authentication) {
+
+		String actorUserName =
+				getAuthenticatedUsername(authentication);
+
+		lifecycleService.changeAccountStatus(
+				username, Active.Enable, actorUserName, null
+		);
+
+		return ResponseEntity.ok(
+				new ApiResponse<>(
+						200, "User enabled successfully.", Instant.now(), username
+				)
+		);
 	}
 
 	@PutMapping("/{username}/disable")
-	public ResponseEntity<ApiResponse<String>> disableUser(@PathVariable String username) {
-		try {
-			userService.updateUserStatus(username, Active.Disable);
-			ApiResponse<String> response = new ApiResponse<>();
-			response.setStatusCode(200);
-			response.setMessage("User disabled successfully.");
-			response.setTimestamp(Instant.now());
-			response.setData(username);
-			return ResponseEntity.ok(response);
-		} catch (NotFoundException ex) {
-			ApiResponse<String> response = new ApiResponse<>( HttpStatus.NOT_FOUND.value(), ex.getMessage(), Instant.now(), null);
-			logger.warn("user not found to update. ", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
-		} catch (Exception ex) {
-			ApiResponse<String> response = new ApiResponse<>(
-			HttpStatus.INTERNAL_SERVER_ERROR.value(), "Unexpected error occurred during update.", Instant.now(), null);
-			logger.error("Unexpected error occurred during update.", ex.getMessage());
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-		}
+	public ResponseEntity<ApiResponse<String>> disableUser(
+			@PathVariable String username,
+			Authentication authentication) {
+
+		String actorUserName =
+				getAuthenticatedUsername(authentication);
+
+		lifecycleService.changeAccountStatus(
+				username, Active.Disable, actorUserName, null
+		);
+
+		return ResponseEntity.ok(
+				new ApiResponse<>(
+						200, "User disabled successfully.", Instant.now(), username
+				)
+		);
 	}
 
 	@GetMapping("/getAll/active")
@@ -238,4 +243,19 @@ public class UserController {
 		return ResponseEntity.ok(new ApiResponse<>(200, "Full names fetched successfully", Instant.now(), names));
 	}
 
+	private String getAuthenticatedUsername(
+			Authentication authentication) {
+
+		if (authentication == null
+				|| !authentication.isAuthenticated()
+				|| authentication instanceof AnonymousAuthenticationToken
+				|| authentication.getName() == null
+				|| authentication.getName().isBlank()) {
+
+			throw new AuthenticationCredentialsNotFoundException(
+					"Authentication is required");
+		}
+
+		return authentication.getName();
+	}
 }

@@ -202,7 +202,7 @@ class UserServiceImplTest {
         request.setFullName("Updated Investigator");
         request.setPhoneNumber("9123456789");
 
-        when(userRepository.findById(USERNAME))
+        when(userRepository.findByUserNameForUpdate(USERNAME))
                 .thenReturn(Optional.of(existingUser));
 
         when(userRepository.save(any(User.class)))
@@ -264,7 +264,7 @@ class UserServiceImplTest {
         // Phone number intentionally omitted
         request.setPhoneNumber(null);
 
-        when(userRepository.findById(USERNAME))
+        when(userRepository.findByUserNameForUpdate(USERNAME))
                 .thenReturn(Optional.of(existingUser));
 
         when(userRepository.save(any(User.class)))
@@ -291,7 +291,7 @@ class UserServiceImplTest {
 
         request.setFullName("Updated Name");
 
-        when(userRepository.findById(USERNAME))
+        when(userRepository.findByUserNameForUpdate(USERNAME))
                 .thenReturn(Optional.empty());
 
         assertThatThrownBy(() ->

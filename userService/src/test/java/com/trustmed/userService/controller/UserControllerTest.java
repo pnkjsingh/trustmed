@@ -37,6 +37,15 @@ import com.trustmed.userService.enums.Role;
 import com.trustmed.userService.mapper.UserMapper;
 import com.trustmed.userService.service.UserService;
 
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+
+import com.trustmed.userService.exception.BadRequestException;
+import com.trustmed.userService.exception.NotFoundException;
+import com.trustmed.userService.exception.UserAccountConflictException;
+import com.trustmed.userService.service.impl.UserAccountLifecycleService;
+
 @WebMvcTest(
     controllers = UserController.class,
     properties = {
@@ -57,6 +66,9 @@ class UserControllerTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private UserAccountLifecycleService lifecycleService;
 
     private User testUser;
 
@@ -96,6 +108,12 @@ class UserControllerTest {
 
         testUser.setUpdatedAt(
                 Instant.parse("2026-12-29T10:00:00Z"));
+    }
+
+    private Authentication adminAuthentication() {
+        return new UsernamePasswordAuthenticationToken(
+                "admin-test", null, List.of()
+        );
     }
 
     // TC-API-001
@@ -337,6 +355,162 @@ class UserControllerTest {
         verify(userService)
                 .getUserByUserName(USERNAME);
     }
+
+	 // TC-API-015
+	 @Test
+	 void shouldDisableUserInsteadOfPhysicalDeletion()
+	         throws Exception {
+
+	     mockMvc.perform(
+	             delete("/user/delete/{userName}", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isOk())
+	             .andExpect(jsonPath("$.statusCode").value(200))
+	             .andExpect(jsonPath("$.message")
+	                     .value("User disabled successfully."));
+
+	     verify(lifecycleService).changeAccountStatus(
+	             USERNAME,
+	             Active.Disable,
+	             "admin-test",
+	             null
+	     );
+
+	     verifyNoInteractions(userService);
+	 }
+
+	 // TC-API-016
+	 @Test
+	 void shouldEnableUserThroughLifecycleService()
+	         throws Exception {
+
+	     mockMvc.perform(
+	             put("/user/{username}/enable", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isOk())
+	             .andExpect(jsonPath("$.data").value(USERNAME));
+
+	     verify(lifecycleService).changeAccountStatus(
+	             USERNAME,
+	             Active.Enable,
+	             "admin-test",
+	             null
+	     );
+	 }
+
+	 // TC-API-017
+	 @Test
+	 void shouldDisableUserThroughLifecycleService()
+	         throws Exception {
+
+	     mockMvc.perform(
+	             put("/user/{username}/disable", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isOk());
+
+	     verify(lifecycleService).changeAccountStatus(
+	             USERNAME,
+	             Active.Disable,
+	             "admin-test",
+	             null
+	     );
+	 }
+
+	 // TC-API-018
+	 @Test
+	 void shouldRejectUnauthenticatedStatusModification()
+	         throws Exception {
+
+	     mockMvc.perform(
+	             put("/user/{username}/disable", USERNAME)
+	                 .header("X-User-Name", "admin-test")
+	                 .header("X-User-Role", "Admin"))
+	             .andExpect(status().isUnauthorized());
+
+	     verifyNoInteractions(lifecycleService);
+	 }
+
+	 // TC-API-019
+	 @Test
+	 void shouldReturn403ForForbiddenStatusModification()
+	         throws Exception {
+
+	     doThrow(new AccessDeniedException(
+	             "Operation not permitted"))
+	             .when(lifecycleService)
+	             .changeAccountStatus(
+	                     USERNAME,
+	                     Active.Disable,
+	                     "admin-test",
+	                     null
+	             );
+
+	     mockMvc.perform(
+	             put("/user/{username}/disable", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isForbidden());
+	 }
+
+	 // TC-API-020
+	 @Test
+	 void shouldReturn404ForNonexistentTargetUser()
+	         throws Exception {
+
+	     doThrow(new NotFoundException("User not found"))
+	             .when(lifecycleService)
+	             .changeAccountStatus(
+	                     USERNAME,
+	                     Active.Disable,
+	                     "admin-test",
+	                     null
+	             );
+
+	     mockMvc.perform(
+	             delete("/user/delete/{userName}", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isNotFound());
+	 }
+
+	 // TC-API-021
+	 @Test
+	 void shouldReturn409ForAccountConflict()
+	         throws Exception {
+
+	     doThrow(new UserAccountConflictException(
+	             "The last enabled Admin cannot be disabled"))
+	             .when(lifecycleService)
+	             .changeAccountStatus(
+	                     USERNAME,
+	                     Active.Disable,
+	                     "admin-test",
+	                     null
+	             );
+
+	     mockMvc.perform(
+	             put("/user/{username}/disable", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isConflict());
+	 }
+
+	 // TC-API-022
+	 @Test
+	 void shouldReturn400ForInvalidLifecycleRequest()
+	         throws Exception {
+
+	     doThrow(new BadRequestException("Invalid account status"))
+	             .when(lifecycleService)
+	             .changeAccountStatus(
+	                     USERNAME,
+	                     Active.Enable,
+	                     "admin-test",
+	                     null
+	             );
+
+	     mockMvc.perform(
+	             put("/user/{username}/enable", USERNAME)
+	                 .principal(adminAuthentication()))
+	             .andExpect(status().isBadRequest());
+	 }
 
     private void assertSafeUserResponse(
             ResultActions result,

@@ -37,6 +37,7 @@ import com.trustmed.userService.exception.BadRequestException;
 import com.trustmed.userService.repository.UserInsertRepository;
 import com.trustmed.userService.repository.UserRepository;
 import com.trustmed.userService.service.impl.UserServiceImpl;
+import org.springframework.test.annotation.DirtiesContext;
 
 @DataJpaTest(showSql = false)
 
@@ -64,7 +65,9 @@ import com.trustmed.userService.service.impl.UserServiceImpl;
     UserInsertRepository.class,
     PasswordEncoderConfig.class
 })
-
+@DirtiesContext(
+	    classMode = DirtiesContext.ClassMode.AFTER_CLASS
+	)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class UserCreationIntegrationTest {
 

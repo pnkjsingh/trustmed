@@ -67,4 +67,10 @@ public class User {
 	@Column(name = "active", nullable = false, length = 20)
 	private Active active;
 
+	@Column(name = "disabled_at")
+	private Instant disabledAt;
+
+	@Column(name = "disabled_by", length = 50)
+	private String disabledBy;
+
 }
