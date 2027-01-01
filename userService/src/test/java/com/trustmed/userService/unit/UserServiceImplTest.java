@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,6 +29,7 @@ import com.trustmed.userService.exception.NotFoundException;
 import com.trustmed.userService.repository.UserInsertRepository;
 import com.trustmed.userService.repository.UserRepository;
 import com.trustmed.userService.service.impl.UserServiceImpl;
+import com.trustmed.userService.service.impl.UserPasswordManagementService;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
@@ -40,6 +42,9 @@ class UserServiceImplTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @MockBean
+    private UserPasswordManagementService passwordManagementService;
 
     @InjectMocks
     private UserServiceImpl userService;

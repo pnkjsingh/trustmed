@@ -31,6 +31,7 @@ import com.trustmed.userService.controller.UserController;
 import com.trustmed.userService.mapper.UserMapper;
 import com.trustmed.userService.service.UserService;
 import com.trustmed.userService.service.impl.UserAccountLifecycleService;
+import com.trustmed.userService.service.impl.UserPasswordManagementService;
 
 @WebMvcTest(
     controllers = UserController.class,
@@ -55,6 +56,9 @@ class UserSecurityConfigTest {
 
 	@MockBean
 	private UserAccountLifecycleService lifecycleService;
+
+	@MockBean
+	private UserPasswordManagementService passwordManagementService;
 
 	static Stream<Arguments> protectedEndpoints() {
 

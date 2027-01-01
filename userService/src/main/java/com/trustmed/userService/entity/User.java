@@ -2,6 +2,7 @@ package com.trustmed.userService.entity;
 
 import java.time.Instant;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.trustmed.userService.enums.Active;
 import com.trustmed.userService.enums.Role;
@@ -73,4 +74,10 @@ public class User {
 	@Column(name = "disabled_by", length = 50)
 	private String disabledBy;
 
+	@Column(name = "password_changed_at")
+	private Instant passwordChangedAt;
+
+	@JsonIgnore
+	@Column(name = "security_version", nullable = false)
+	private long securityVersion = 0L;
 }

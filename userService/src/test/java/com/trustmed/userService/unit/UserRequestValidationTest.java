@@ -73,13 +73,14 @@ class UserRequestValidationTest {
     // TC-DTO-004
     @Test
     void shouldRejectShortPassword() {
+
         CreateUserRequest request = createValidRequest();
 
         request.setPassword("Short123");
 
         assertThat(validator.validate(request))
             .extracting(v -> v.getPropertyPath().toString())
-            .contains("password");
+            .contains("passwordMinimumLengthValid");
     }
 
     // TC-DTO-005
@@ -126,27 +127,195 @@ class UserRequestValidationTest {
     @Test
     void shouldRejectInvalidChangePasswordRequest() {
 
-        ChangePasswordRequest request =	new ChangePasswordRequest();
+        ChangePasswordRequest request =
+                new ChangePasswordRequest();
 
         request.setCurrentPassword("");
         request.setNewPassword("short");
+        request.setConfirmPassword("short");
 
         assertThat(validator.validate(request))
             .extracting(v -> v.getPropertyPath().toString())
-            .contains("currentPassword", "newPassword");
+            .contains(
+                    "currentPassword",
+                    "newPasswordMinimumLengthValid"
+            );
     }
 
     // TC-DTO-009
     @Test
     void shouldAcceptValidChangePasswordRequest() {
 
-        ChangePasswordRequest request = new ChangePasswordRequest();
+        ChangePasswordRequest request =
+                new ChangePasswordRequest();
 
         request.setCurrentPassword("OldPassword123");
-        request.setNewPassword("NewPassword456");
+        request.setNewPassword("NewPassword1234");
+        request.setConfirmPassword("NewPassword1234");
 
         assertThat(validator.validate(request))
             .isEmpty();
+    }
+
+    // TC-DTO-010
+    @Test
+    void shouldRejectCreationPasswordOf14Characters() {
+
+        CreateUserRequest request = createValidRequest();
+
+        request.setPassword("A".repeat(14));
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("passwordMinimumLengthValid");
+    }
+
+    // TC-DTO-011
+    @Test
+    void shouldAcceptCreationPasswordOf15Characters() {
+
+        CreateUserRequest request = createValidRequest();
+
+        request.setPassword("A".repeat(15));
+
+        assertThat(validator.validate(request))
+            .isEmpty();
+    }
+
+    // TC-DTO-012
+    @Test
+    void shouldRejectNewPasswordOf14Characters() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        request.setNewPassword("A".repeat(14));
+        request.setConfirmPassword("A".repeat(14));
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("newPasswordMinimumLengthValid");
+    }
+
+    // TC-DTO-013
+    @Test
+    void shouldRejectMissingConfirmationPassword() {
+        ChangePasswordRequest request =
+                createValidPasswordChangeRequest();
+
+        request.setConfirmPassword(null);
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("confirmPassword");
+    }
+
+    // TC-DTO-014
+    @Test
+    void shouldRejectMismatchedConfirmationPassword() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        request.setConfirmPassword("DifferentPassword123");
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("confirmationMatching");
+    }
+
+    // TC-DTO-015
+    @Test
+    void shouldRejectCurrentPasswordExceedingBcryptLimit() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        request.setCurrentPassword("\u00E9".repeat(37));
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("currentPasswordLengthValid");
+    }
+
+    // TC-DTO-016
+    @Test
+    void shouldRejectNewPasswordExceedingBcryptLimit() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        String password = "\u00E9".repeat(37);
+
+        request.setNewPassword(password);
+        request.setConfirmPassword(password);
+
+        assertThat(validator.validate(request))
+            .extracting(v -> v.getPropertyPath().toString())
+            .contains("newPasswordLengthValid");
+    }
+
+    // TC-DTO-017
+    @Test
+    void shouldAcceptNewPasswordOfExactly72Bytes() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        String password = "\u00E9".repeat(36);
+
+        request.setNewPassword(password);
+        request.setConfirmPassword(password);
+
+        assertThat(validator.validate(request))
+            .isEmpty();
+    }
+
+    // TC-DTO-018
+    @Test
+    void shouldCountUnicodeCodePointsCorrectly() {
+
+        CreateUserRequest request = createValidRequest();
+
+        String password = "\uD83D\uDE00".repeat(8);
+
+        request.setPassword(password);
+
+         assertThat(validator.validate(request))
+             .extracting(v -> v.getPropertyPath().toString())
+             .contains("passwordMinimumLengthValid");
+    }
+
+    // TC-DTO-019
+    @Test
+    void shouldPreserveWhitespaceInPassword() {
+
+        ChangePasswordRequest request =
+            createValidPasswordChangeRequest();
+
+        String password = " NewPassword1234 ";
+
+        request.setNewPassword(password);
+        request.setConfirmPassword(password);
+
+        assertThat(validator.validate(request))
+            .isEmpty();
+
+        assertThat(request.getNewPassword())
+            .isEqualTo(password);
+    }
+
+    // Password change test fixture
+    private ChangePasswordRequest
+        createValidPasswordChangeRequest() {
+
+        ChangePasswordRequest request =
+                new ChangePasswordRequest();
+
+        request.setCurrentPassword("OldPassword123");
+        request.setNewPassword("NewPassword1234");
+        request.setConfirmPassword("NewPassword1234");
+        return request;
     }
 
     private CreateUserRequest createValidRequest() {

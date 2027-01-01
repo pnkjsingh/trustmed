@@ -22,6 +22,9 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 
+import com.trustmed.userService.dto.ChangePasswordRequest;
+import com.trustmed.userService.service.impl.UserPasswordManagementService;
+
 import com.trustmed.userService.service.impl.UserAccountLifecycleService;
 
 import com.trustmed.userService.apiResponse.ApiResponse;
@@ -46,15 +49,18 @@ public class UserController {
 	private final UserService userService;
 	private final UserMapper userMapper;
 	private final UserAccountLifecycleService lifecycleService;
+	private final UserPasswordManagementService passwordManagementService;
 
 	@Autowired
 	public UserController(
 			UserService userService,
 			UserMapper userMapper,
-			UserAccountLifecycleService lifecycleService) {
+			UserAccountLifecycleService lifecycleService,
+			UserPasswordManagementService passwordManagementService) {
 		this.userService = userService;
 		this.userMapper = userMapper;
 		this.lifecycleService = lifecycleService;
+		this.passwordManagementService = passwordManagementService;
 	}
 	
 	private static final Logger logger = LoggerFactory.getLogger(UserController.class);
@@ -257,5 +263,19 @@ public class UserController {
 		}
 
 		return authentication.getName();
+	}
+
+	@PutMapping("/me/password")
+	public ResponseEntity<ApiResponse<Void>> changePassword(
+			@Valid @RequestBody ChangePasswordRequest request,
+			Authentication authentication) {
+
+		String actorUserName = getAuthenticatedUsername(authentication);
+
+		passwordManagementService.changePassword(actorUserName, request);
+
+		return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(),
+						"Password changed successfully.",Instant.now(),null)
+		);
 	}
 }

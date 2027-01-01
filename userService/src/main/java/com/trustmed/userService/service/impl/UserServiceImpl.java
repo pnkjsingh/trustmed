@@ -20,6 +20,8 @@ import com.trustmed.userService.repository.UserInsertRepository;
 import com.trustmed.userService.repository.UserRepository;
 import com.trustmed.userService.service.UserService;
 
+import com.trustmed.userService.validation.PasswordPolicy;
+
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
@@ -50,6 +52,14 @@ public class UserServiceImpl implements UserService{
 		if (request.getEmail() == null || request.getEmail().isBlank()) {
 
 			throw new BadRequestException("Email is required");
+		}
+
+		if (!PasswordPolicy.isValidNewPassword(
+				request.getPassword())) {
+
+			throw new BadRequestException(
+					"Password must contain at least 15 characters "
+					+ "and cannot exceed 72 UTF-8 bytes");
 		}
 
 		String userName = request.getUserName().trim();

@@ -11,6 +11,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import com.trustmed.userService.dto.ChangePasswordRequest;
+import com.trustmed.userService.service.impl.UserPasswordManagementService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -58,35 +61,44 @@ import com.trustmed.userService.service.impl.UserAccountLifecycleService;
 @Import(UserMapper.class)
 class UserControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+	@Autowired
+	private ObjectMapper objectMapper;
 
-    @MockBean
-    private UserService userService;
+	@MockBean
+	private UserService userService;
 
-    @MockBean
-    private UserAccountLifecycleService lifecycleService;
+	@MockBean
+	private UserAccountLifecycleService lifecycleService;
 
-    private User testUser;
+	@MockBean
+	private UserPasswordManagementService passwordManagementService;
 
-    private static final String USERNAME =
-            "investigator01";
+	private User testUser;
 
-    private static final String TEST_HASH =
-            "MOCK_PASSWORD_HASH";
+	private static final String USERNAME = "investigator01";
 
-    private static final String VALID_CREATE_JSON = """
-            {
-                "userName": "investigator01",
-                "password": "TestPassword123",
-                "email": "investigator@example.com",
-                "fullName": "Test Investigator",
-                "phoneNumber": "9876543210",
-                "role": "Investigator",
-                "active": "Enable"
+	private static final String TEST_HASH = "MOCK_PASSWORD_HASH";
+
+	private static final String VALID_CREATE_JSON = """
+			{
+			"userName": "investigator01",
+			"password": "TestPassword123",
+			"email": "investigator@example.com",
+			"fullName": "Test Investigator",
+			"phoneNumber": "9876543210",
+			"role": "Investigator",
+			"active": "Enable"
+			}
+			""";
+
+	private static final String VALID_PASSWORD_CHANGE_JSON = """
+			{
+                "currentPassword": "OldPassword123",
+                "newPassword": "NewPassword1234",
+                "confirmPassword": "NewPassword1234"
             }
             """;
 
@@ -511,6 +523,226 @@ class UserControllerTest {
 	                 .principal(adminAuthentication()))
 	             .andExpect(status().isBadRequest());
 	 }
+
+
+	// TC-API-023 to TC-API-025
+	@ParameterizedTest
+	@ValueSource(strings = {
+	    "admin-test",
+	    "manager-test",
+	    "investigator-test"
+	})
+	void shouldChangeOwnPassword(String actorUserName)
+	        throws Exception {
+
+	    Authentication authentication =
+	            new UsernamePasswordAuthenticationToken(
+	                    actorUserName,
+	                    null,
+	                    List.of()
+	            );
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(authentication)
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(VALID_PASSWORD_CHANGE_JSON))
+
+	            .andExpect(status().isOk())
+
+	            .andExpect(jsonPath("$.statusCode")
+	                    .value(200))
+
+	            .andExpect(jsonPath("$.message")
+	                    .value("Password changed successfully."))
+
+	            .andExpect(jsonPath("$.currentPassword")
+	                    .doesNotHaveJsonPath())
+
+	            .andExpect(jsonPath("$.newPassword")
+	                    .doesNotHaveJsonPath())
+
+	            .andExpect(content().string(
+	                    not(containsString("OldPassword123"))))
+
+	            .andExpect(content().string(
+	                    not(containsString("NewPassword1234"))));
+
+	    verify(passwordManagementService)
+	            .changePassword(
+	                    eq(actorUserName),
+	                    argThat(request ->
+	                            "OldPassword123".equals(
+	                                    request.getCurrentPassword())
+
+	                            && "NewPassword1234".equals(
+	                                    request.getNewPassword())
+
+	                            && "NewPassword1234".equals(
+	                                    request.getConfirmPassword())
+	                    )
+	            );
+	}
+
+
+	// TC-API-026
+	@Test
+	void shouldRejectUnauthenticatedPasswordChange()
+	        throws Exception {
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .header("X-User-Name", "admin-test")
+	                .header("X-User-Role", "Admin")
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(VALID_PASSWORD_CHANGE_JSON))
+
+	            .andExpect(status().isUnauthorized());
+
+	    verifyNoInteractions(passwordManagementService);
+	}
+
+
+	// TC-API-027
+	@Test
+	void shouldRejectShortNewPassword()
+	        throws Exception {
+
+	    ObjectNode request = (ObjectNode)
+	            objectMapper.readTree(
+	                    VALID_PASSWORD_CHANGE_JSON);
+
+	    request.put("newPassword", "Short123");
+
+	    request.put("confirmPassword", "Short123");
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(objectMapper.writeValueAsString(request)))
+
+	            .andExpect(status().isBadRequest());
+
+	    verifyNoInteractions(passwordManagementService);
+	}
+
+
+	// TC-API-028
+	@Test
+	void shouldRejectPasswordConfirmationMismatch()
+	        throws Exception {
+
+	    ObjectNode request = (ObjectNode)
+	            objectMapper.readTree(
+	                    VALID_PASSWORD_CHANGE_JSON);
+
+	    request.put("confirmPassword", "DifferentPassword123");
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(objectMapper.writeValueAsString(request)))
+
+	            .andExpect(status().isBadRequest());
+
+	    verifyNoInteractions(passwordManagementService);
+	}
+
+
+	// TC-API-029
+	@Test
+	void shouldRejectClientSuppliedTargetUsername()
+	        throws Exception {
+
+	    ObjectNode request = (ObjectNode)
+	            objectMapper.readTree(
+	                    VALID_PASSWORD_CHANGE_JSON);
+
+	    request.put("userName", "another-user");
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(objectMapper.writeValueAsString(request)))
+
+	            .andExpect(status().isBadRequest());
+
+	    verifyNoInteractions(passwordManagementService);
+	}
+
+
+	// TC-API-030
+	@Test
+	void shouldReturn400ForIncorrectCurrentPassword()
+	        throws Exception {
+
+	    doThrow(new BadRequestException(
+	            "Current password is incorrect"))
+
+	            .when(passwordManagementService)
+
+	            .changePassword(
+	                    eq("admin-test"),
+	                    any(ChangePasswordRequest.class));
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(VALID_PASSWORD_CHANGE_JSON))
+
+	            .andExpect(status().isBadRequest());
+	}
+
+
+	// TC-API-031
+	@Test
+	void shouldReturn403ForDisabledAccount()
+	        throws Exception {
+
+	    doThrow(new AccessDeniedException(
+	            "Account is disabled"))
+
+	            .when(passwordManagementService)
+
+	            .changePassword(
+	                    eq("admin-test"),
+	                    any(ChangePasswordRequest.class));
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(VALID_PASSWORD_CHANGE_JSON))
+
+	            .andExpect(status().isForbidden());
+	}
+
+
+	// TC-API-032
+	@Test
+	void shouldRejectMissingConfirmationPassword()
+	        throws Exception {
+
+	    ObjectNode request = (ObjectNode)
+	            objectMapper.readTree(
+	                    VALID_PASSWORD_CHANGE_JSON);
+
+	    request.remove("confirmPassword");
+
+	    mockMvc.perform(
+	            put("/user/me/password")
+	                .principal(adminAuthentication())
+	                .contentType(MediaType.APPLICATION_JSON)
+	                .content(objectMapper.writeValueAsString(request)))
+
+	            .andExpect(status().isBadRequest());
+
+	    verifyNoInteractions(passwordManagementService);
+	}
 
     private void assertSafeUserResponse(
             ResultActions result,
